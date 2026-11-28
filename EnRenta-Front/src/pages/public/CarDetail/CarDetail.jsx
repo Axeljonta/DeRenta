@@ -3,6 +3,7 @@ import { useCarById } from "../../../hooks/useCarById.js";
 import { FaAngleDoubleLeft } from "react-icons/fa";
 import ProductGallery from "../../../components/ProductGallery/ProductGallery.jsx";
 import { CarFeaturesDetail } from "./CarFeaturesDetail/CarFeaturesDetail.jsx";
+import { CarAvailability } from "./CarAvailability/CarAvailability.jsx";
 import "./CarDetail.css";
 
 const CarDetail = () => {
@@ -33,7 +34,7 @@ const CarDetail = () => {
             <div>
                 <CarFeaturesDetail features={car.features} />
             </div>
-            
+            <CarAvailability carId={car.id} />
         </section>
   );
 }

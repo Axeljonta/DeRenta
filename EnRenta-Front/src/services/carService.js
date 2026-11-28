@@ -76,4 +76,34 @@ export const carService = {
       throw error.response?.data || "Error al eliminar auto";
     }
   },
+
+  // Obtener sugerencias para autocompletado
+  getCarSuggestions: async (query) => {
+    try {
+      const response = await axios.get(`${API_URL}/suggestions`, {
+        params: { query },
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching car suggestions:", error);
+      throw error.response?.data || "Error al obtener sugerencias";
+    }
+  },
+
+  // Buscar autos por nombre o categoría
+  searchCars: async (query) => {
+    try {
+      const response = await axios.get(`${API_URL}/search`, {
+        params: { query },
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Error searching cars:", error);
+      throw error.response?.data || "Error al buscar vehículos";
+    }
+  },
+  getOccupiedDates: async (carId) => {
+  const response = await axios.get(`/cars/${carId}/occupied-dates`);
+  return response.data; 
+},
 }
