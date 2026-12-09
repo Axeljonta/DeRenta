@@ -2,9 +2,11 @@ import { useNavigate } from "react-router-dom";
 import { useCarById } from "../../../hooks/useCarById.js";
 import { FaAngleDoubleLeft } from "react-icons/fa";
 import ProductGallery from "../../../components/ProductGallery/ProductGallery.jsx";
+import { UsagePolicies } from "./UsagePolicies/UsagePolicies.jsx";
 import { CarFeaturesDetail } from "./CarFeaturesDetail/CarFeaturesDetail.jsx";
-import { CarAvailability } from "./CarAvailability/CarAvailability.jsx";
+import { CarAvailability } from "./CarAvailability/CarAvailability.jsx"; 
 import "./CarDetail.css";
+import { FavoriteButton } from "../../../components/FavoriteButton/FavoriteButton.jsx";
 
 const CarDetail = () => {
 
@@ -26,7 +28,8 @@ const CarDetail = () => {
                 <button onClick={() => navigate(-1)}><FaAngleDoubleLeft/></button>
             </header>
             <div className="product-body">
-                <ProductGallery name={car.carName} images={car.images}  />
+                <ProductGallery name={car.carName} images={car.images}  /> 
+                <FavoriteButton car={car} className="product-fav-btn" />
             </div>  
             <div className="product-description">
                 <p>{car.carDescription}</p> 
@@ -34,7 +37,14 @@ const CarDetail = () => {
             <div>
                 <CarFeaturesDetail features={car.features} />
             </div>
-            <CarAvailability carId={car.id} />
+            <div>
+                <UsagePolicies />
+            </div>
+            <div>
+                <CarAvailability carId={car.id} />
+            </div>
+            
+            
         </section>
   );
 }

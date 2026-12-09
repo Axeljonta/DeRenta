@@ -6,6 +6,7 @@ import { UserAvatar } from './UserAvatar/UserAvatar.jsx'
 // Importo iconos
 import { FaAngleDoubleRight } from "react-icons/fa";
 import { HiMenuAlt2 } from "react-icons/hi";
+import { FaHeart } from "react-icons/fa";
 // Importo useState para el menu responsive
 import { useState } from 'react'
 import { Link } from 'react-router-dom';
@@ -34,6 +35,13 @@ function Navbar( { user, onLogout } ) {
             <ul className="navbar-links">
                 {user ? (
                     <>
+                    {user.role !== "ADMIN" && (
+                        <li className="navbar-item-favorites">
+                        <Link to="/favorites" className="navbar-fav-link" aria-label="Mis favoritos" title="Mis favoritos">
+                            <FaHeart />
+                        </Link>
+                        </li>
+                    )}
                     <li className="navbar-item-profile">
                         <Link to="/profile" className="navbar-user-link">
                         <UserAvatar
@@ -51,7 +59,7 @@ function Navbar( { user, onLogout } ) {
                         </button>
                     </li>
                     </>
-                    ) : (
+                ) : (
                     <>
                     <li>
                         <Link to="/register" className="navbar-btn navbar-btn-register">
@@ -64,8 +72,7 @@ function Navbar( { user, onLogout } ) {
                         </Link>
                     </li>
                     </>
-                    )   
-                }
+                )}
             </ul>
         </nav>
         {/* Menu sidebar responsive */}

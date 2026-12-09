@@ -243,6 +243,26 @@
   transform: translateX(4px);
 }
 
+.navbar-item-favorites {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-fav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 1.2rem;
+  text-decoration: none;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.navbar-fav-link:hover {
+  color: var(--color-accent);
+  transform: scale(1.08);
+}
+
 /* Mobile */
 @media screen and (min-width: 350px) and (max-width: 767px) {
   .sidebar {

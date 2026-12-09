@@ -53,6 +53,13 @@
 .product-body{
   margin: 10px 10%;
   height: 100%;
+  position: relative;
+}
+
+.product-fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 
 

@@ -3,8 +3,10 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-md);
+}
 
-
+.car-card-media {
+  position: relative;
 }
 
 .car-card img {
@@ -12,12 +14,18 @@
   height: 200px;
   object-fit: cover;
   border-bottom: var(--color-accent) clamp(4px, 0.5vw, 6px) solid;
+  display: block;
+}
+
+.car-card-fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 
 .car-card-title {
   color: var(--color-primary);
-  text-decoration: none;  
-  
+  text-decoration: none;
 }
 
 .car-card-content {
@@ -28,10 +36,10 @@
   margin-bottom: var(--spacing-sm);
   color: var(--color-primary);
   display: -webkit-box;
-    -webkit-line-clamp: 1;        
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .car-card small {
@@ -40,33 +48,34 @@
   padding: 6px 0;
   border-top: rgb(201, 201, 201) 1px solid;
   border-bottom: rgb(209, 209, 209) 1px solid;
-
 }
 
 .car-card-content p {
   color: var(--color-primary);
   display: -webkit-box;
-    -webkit-line-clamp: 3;        
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: var(--text-md);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-md);
 }
 
 @media screen and (min-width: 350px) and (max-width: 767px) {
-  
   .car-card {
-
     margin: var(--spacing-md) auto;
     width: 95%;
   }
 
   .car-card img {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  border-bottom: var(--color-accent) clamp(4px, 0.5vw, 6px) solid;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-bottom: var(--color-accent) clamp(4px, 0.5vw, 6px) solid;
+  }
 }
+
+@media screen and (min-width: 768px) and (max-width: 1023px) {
 }
-@media screen and (min-width: 768px) and (max-width: 1023px)  {} 
-@media screen and (min-width: 1024px)  {} 
+
+@media screen and (min-width: 1024px) {
+}

@@ -16,7 +16,7 @@ export const CarFeaturesDetail = ({ features = [] }) => {
 
   return (
     <div className="car-features-detail-container">
-      <h3>¿Qué ofrece este vehículo?</h3>
+      <h2>¿Qué ofrece este vehículo?</h2>
       <div className="car-features-detail">
         {features.map((feature) => (
           <div key={feature.id} className="car-feature-detail-item">

@@ -1,0 +1,90 @@
+.favorites-page {
+  padding: var(--spacing-md);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.favorites-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--spacing-md);
+}
+
+.favorites-header h2 {
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.favorites-header span {
+  background-color: var(--color-accent);
+  color: var(--color-background);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-md);
+}
+
+.favorites-card-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.favorites-remove-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-error);
+  background-color: transparent;
+  color: var(--color-error);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.favorites-remove-btn:hover {
+  background-color: var(--color-error);
+  color: var(--color-background);
+}
+
+.favorites-empty {
+  background-color: var(--color-background);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.favorites-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.favorites-error {
+  color: var(--color-accent);
+}
+
+@media screen and (min-width: 768px) {
+  .favorites-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .favorites-remove-btn {
+    width: auto;
+    align-self: flex-end;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .favorites-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -18,9 +18,11 @@ import CarList from "./pages/Admin/CarList/CarList.jsx";
 import AuthPage from "./pages/public/AuthPage/AuthPage.jsx";
 import Categories from "./pages/Admin/Categories/Categories.jsx";
 import { Profile } from "./pages/public/UserProfile/UserProfile.jsx";
+import { FavoritesPage } from "./pages/public/FavoritesPage/FavoritesPage.jsx";
 import  UserList  from "./pages/Admin/UserList/UserList.jsx";
 import { PublicRoute , ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute.jsx';
 import FeatureAdmin from './pages/Admin/FeatureAdmin/FeatureAdmin.jsx';
+import { FavoritesProvider } from './context/FavoritesContext.jsx';
 
 function App() {
 
@@ -53,6 +55,7 @@ function App() {
 
   return(
     <>
+      <FavoritesProvider user={user}>
       <Navbar user={user} onLogout={handleLogout}/>
       <main>
         <Routes>
@@ -86,12 +89,21 @@ function App() {
             />
             
             
-            {/* Ruta del Perfil (Protegida) */}
+            {/* Ruta Protegida */}
             <Route 
               path="/profile"
               element={
                 <ProtectedRoute user={user}>
                   <Profile user={user} />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/favorites"
+              element={
+                <ProtectedRoute user={user}>
+                  <FavoritesPage />
                 </ProtectedRoute>
               }
             />
@@ -110,6 +122,7 @@ function App() {
       <section className="homeFooter">
         <Footer />
       </section>
+      </FavoritesProvider>
     </>
     
   )
