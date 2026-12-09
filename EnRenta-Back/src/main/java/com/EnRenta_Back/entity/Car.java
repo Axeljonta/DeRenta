@@ -4,8 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 
 @Entity
@@ -29,6 +29,19 @@ public class Car {
 
     @OneToMany(mappedBy = "car",  cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CarImages> carImages;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "car_features",
+            joinColumns = @JoinColumn(name="car_id"),
+            inverseJoinColumns = @JoinColumn(name="feature_id")
+    )
+    private List<Feature> features = new ArrayList<>();
+
 
 }
 

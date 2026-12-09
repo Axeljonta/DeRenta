@@ -1,83 +1,86 @@
 package com.EnRenta_Back.controller;
 
-import com.EnRenta_Back.dto.CarDTO;
-import com.EnRenta_Back.entity.Car;
-import com.EnRenta_Back.exception.ResourceNotFoundException;
-import com.EnRenta_Back.repository.ICarRepository;
+
+import com.EnRenta_Back.dto.CarRequestDTO;
+import com.EnRenta_Back.dto.CarResponseDTO;
+import com.EnRenta_Back.dto.ReservationResponseDTO;
 import com.EnRenta_Back.service.ICarService;
-import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/cars")
 @CrossOrigin(origins = "*")
+@RequiredArgsConstructor
 public class CarController {
 
-    final private ICarService carService;
+    private final ICarService carService;
 
-    @Autowired
-    public CarController(ICarService carService) {
-        this.carService = carService;
-    }
-
-    //Endpoint GET random
+    // Endpoint GET random
     @GetMapping("/random")
-    public ResponseEntity<List<CarDTO>> findRandomCars() {
+    public ResponseEntity<List<CarResponseDTO>> findRandomCars() {
         return ResponseEntity.ok(carService.findRandomCars());
     }
 
-    //Endpoint GET all
+    // Endpoint GET all
     @GetMapping("/modelos")
-    public ResponseEntity<List<CarDTO>> findAll() {
+    public ResponseEntity<List<CarResponseDTO>> findAll() {
         return ResponseEntity.ok(carService.findAll());
     }
 
-    //Endpoint GET name
+    // Endpoint GET name
     @GetMapping(params = "carName")
-    public ResponseEntity<CarDTO> findByCarName(@RequestParam String carName) {
-        Optional<CarDTO> carDTO = carService.findByCarName(carName);
-        return carDTO.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<CarResponseDTO> findByCarName(@RequestParam String carName) {
+        return carService.findByCarName(carName)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    //Endpoint GET por id
+    // Endpoint GET por id
     @GetMapping("/{id}")
-    public ResponseEntity<CarDTO> findById(@PathVariable Long id) {
-        CarDTO carDTO = carService.findById(id);
-        //IF lo encuantra devuelve el get ELSE devuelve notFound
-        return ResponseEntity.ok(carDTO);
+    public ResponseEntity<CarResponseDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(carService.findById(id));
     }
 
-    //Endpoint POST
+    // Endpoint POST (Creación con validaciones @Valid)
     @PostMapping
-    public ResponseEntity<CarDTO> save(@RequestBody CarDTO carDTO) {
-        CarDTO saved = carService.save(carDTO);
-        return ResponseEntity.status(201).body(saved);
+    public ResponseEntity<CarResponseDTO> save(@Valid @RequestBody CarRequestDTO request) {
+        CarResponseDTO saved = carService.save(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    //Endpoint PUT
+    // Endpoint PUT (Actualización pasando ID explícito y payload validado)
     @PutMapping("/{id}")
-    public ResponseEntity<CarDTO> update(@RequestBody CarDTO carDTO, @PathVariable Long id) {
-        carDTO.setId(id);
-        CarDTO updatedCar = carService.update(carDTO);
-
+    public ResponseEntity<CarResponseDTO> update(@PathVariable Long id, @Valid @RequestBody CarRequestDTO request) {
+        CarResponseDTO updatedCar = carService.update(id, request);
         return ResponseEntity.ok(updatedCar);
     }
 
-    //Endpoint DELETE
-    @DeleteMapping("{id}")
+    // Endpoint DELETE
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         carService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
+    //Endpoint para busqueda
+    @GetMapping("/suggestions")
+    public ResponseEntity<List<String>> getSuggestions(@RequestParam(required = false) String query) {
+        return ResponseEntity.ok(carService.getSuggestions(query));
+    }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<CarResponseDTO>> searchCars(@RequestParam(required = false) String query) {
+        return ResponseEntity.ok(carService.searchCars(query));
+    }
 
-
-
+    @GetMapping("/{id}/occupied-dates")
+    public ResponseEntity<List<ReservationResponseDTO>> getOccupiedDates(@PathVariable Long id) {
+        return ResponseEntity.ok(carService.getOccupiedDateRanges(id));
+    }
 }

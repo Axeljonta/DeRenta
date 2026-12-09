@@ -1,26 +1,31 @@
 package com.EnRenta_Back.service;
 
-import com.EnRenta_Back.dto.CarDTO;
-import com.EnRenta_Back.entity.Car;
+import com.EnRenta_Back.dto.CarRequestDTO;
+import com.EnRenta_Back.dto.CarResponseDTO;
+import com.EnRenta_Back.dto.ReservationResponseDTO;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface ICarService {
 
-    CarDTO findById(Long id);
+    // Métodos de Lectura
+    CarResponseDTO findById(Long id);
+    Optional<CarResponseDTO> findByCarName(String carName);
+    List<CarResponseDTO> findAll();
+    List<CarResponseDTO> findRandomCars();
 
-    Optional<CarDTO> findByCarName(String carName);
+    // Métodos de Escritura
+    CarResponseDTO save(CarRequestDTO carDTO);
+    CarResponseDTO update(Long id, CarRequestDTO carDTO); // 💡 Recomendado pasar el ID explícito
 
-    List<CarDTO> findAll();
-
-    List<CarDTO> findRandomCars();
-
-    CarDTO save(CarDTO carDTO);
-
-    CarDTO update(CarDTO carDTO);
-
+    // Métodos de Eliminación
     void delete(Long id);
 
+    //Metodos de busqueda
+    List<CarResponseDTO> searchCars(String query);
+    List<String> getSuggestions(String query);
 
+    //Metodos de fechas
+    List<ReservationResponseDTO> getOccupiedDateRanges(Long carId);
 }

@@ -1,9 +1,12 @@
-package com.EnRenta_Back.tests;
+package com.EnRenta_Back;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class BaseTest {
 
@@ -15,18 +18,13 @@ public class BaseTest {
     public void setUp() {
         driver = new ChromeDriver();
         driver.manage().window().maximize();
-        wait =
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    public static WebDriver getDriver() {
-        if (driver == null) {
-            throw new IllegalStateException("Driver se encuentra nula");
+    @AfterEach
+    public void tearDown() {
+        if (driver != null) {
+            driver.quit();
         }
-        return driver;
     }
-
-    public static void tearDownClass() {
-        driver.quit();
-    }
-
 }
