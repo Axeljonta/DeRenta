@@ -96,7 +96,14 @@ const CarList = () => {
                       onClick={() => handleOpenModal(car)}
                     />
                   </td>
-                  <td>proximamente</td>
+                  <td>
+                    {car.pricePerDay != null
+                      ? `$${Number(car.pricePerDay).toLocaleString("es-AR", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}`
+                      : "Sin precio"}
+                  </td>
                   <td className="col-category">
                     {car.category?.name
                       ? car.category.name.charAt(0).toUpperCase() +

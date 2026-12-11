@@ -110,6 +110,7 @@ public class CarServiceImpl implements ICarService {
 
         car.setCarName(carDTO.getCarName());
         car.setCarDescription(carDTO.getCarDescription());
+        car.setPricePerDay(carDTO.getPricePerDay());
 
         if (carDTO.getCategoryId() != null) {
             Category category = categoryRepository.findById(carDTO.getCategoryId())

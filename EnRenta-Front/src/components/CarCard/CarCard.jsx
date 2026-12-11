@@ -16,6 +16,14 @@ export const CarCard = ({ car }) => {
         </Link>
         <small>{car.category?.name || "Categoría no disponible"}</small>
         <p>{car.carDescription}</p>
+        {car.pricePerDay != null && (
+          <div className="car-card-price">
+            <strong>
+              ${Number(car.pricePerDay).toLocaleString("es-AR")}
+            </strong>{" "}
+            <span>/ día</span>
+          </div>
+        )}
       </div>
     </article>
   );

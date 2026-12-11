@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -17,6 +18,7 @@ public class CarResponseDTO {
     private String carDescription;
     private List<CarImageResponseDTO> images;
     private String mainImageUrl;
+    private BigDecimal pricePerDay;
     private CategoryResponseDTO category;
     private List<FeatureResponseDTO > features;
 }

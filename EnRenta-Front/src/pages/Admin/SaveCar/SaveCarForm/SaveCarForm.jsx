@@ -45,39 +45,38 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
   }, []);
 
   // Estado principal del formulario (valores por defecto para creación)
-  const [form, setForm] = useState({
+ const [form, setForm] = useState({
     carName: "",
     carDescription: "",
     categoryId: "",
-    features: [], // Guarda los IDs de las características seleccionadas [1, 2, 5]
+    pricePerDay: "",
+    features: [],
     images: [
       {
         imageUrl: "",
-        mainImage: true, // La primera imagen se marca como principal por defecto
+        mainImage: true,
       },
     ],
   });
 
-  
-
-  // 2. Si se recibe `carToEdit`, llena el formulario con los datos existentes (Modo Edición)
   useEffect(() => {
     if (carToEdit) {
       setForm({
         carName: carToEdit.carName || "",
         carDescription: carToEdit.carDescription || "",
-        categoryId: carToEdit.category?.id || null,
+        categoryId: carToEdit.category?.id || "",
+        pricePerDay: carToEdit.pricePerDay ?? "",
         features: carToEdit.features ? carToEdit.features.map((f) => f.id) : [],
         images: carToEdit.images?.length > 0 
           ? carToEdit.images.map(img => ({ ...img }))
           : [{ imageUrl: "", mainImage: true }],
       });
     } else {
-      // Si se pasa a modo creación limpia el formulario
       setForm({
         carName: "",
         carDescription: "",
-        category: "",
+        categoryId: "",
+        pricePerDay: "",
         features: [],
         images: [{ imageUrl: "", mainImage: true }],
       });
@@ -158,9 +157,14 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
     e.preventDefault();
     setError("");
 
-    // 1. Validar campos requeridos
+   // 1. Validar campos requeridos
     if (!form.carName.trim() || !form.carDescription.trim()) {
       setError("El nombre y la descripción son obligatorios.");
+      return;
+    }
+
+    if (!form.pricePerDay || Number(form.pricePerDay) <= 0) {
+      setError("El precio por día debe ser mayor a 0.");
       return;
     }
 
@@ -178,14 +182,14 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
 
     // 3. Preparar el payload transformando los IDs de características
     const cleanPayload = {
-        id: carToEdit ? carToEdit.id : null, 
-        carName: form.carName,
-        carDescription: form.carDescription,
-        categoryId: form.categoryId ? Number(form.categoryId) : null,
-        featureIds: form.features,         
-        images: form.images.filter((img) => img.imageUrl.trim() !== ""),
+      id: carToEdit ? carToEdit.id : null,
+      carName: form.carName,
+      carDescription: form.carDescription,
+      categoryId: form.categoryId ? Number(form.categoryId) : null,
+      pricePerDay: Number(form.pricePerDay),
+      featureIds: form.features,
+      images: form.images.filter((img) => img.imageUrl.trim() !== ""),
     };
-    
     try {
       if (carToEdit) {
         console.log("Payload enviado al backend (UPDATE):", cleanPayload);
@@ -209,6 +213,7 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
           carName: "",
           carDescription: "",
           category: "",
+          pricePerDay: "",
           features: [],
           images: [{ imageUrl: "", mainImage: true }],
         });
@@ -256,6 +261,16 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
           </option>
           ))}
       </select>
+
+      <input
+        type="number"
+        name="pricePerDay"
+        placeholder="Precio por día"
+        min="0.01"
+        step="0.01"
+        value={form.pricePerDay}
+        onChange={handleChange}
+      />
 
       {/* SECCIÓN DE CARACTERÍSTICAS */}
       <div className="save-car-features-section">
