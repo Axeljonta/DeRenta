@@ -160,6 +160,14 @@ public class CarServiceImpl implements ICarService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<CarResponseDTO> searchAvailableCars(String query, LocalDate startDate, LocalDate endDate) {
+        String cleanQuery = (query != null) ? query.trim() : null;
+        List<Car> cars = carRepository.searchAvailableCars(cleanQuery, startDate, endDate);
+        return carMapper.toResponseDTOList(cars);
+    }
+
+    @Override
     public List<String> getSuggestions(String query) {
         if (query == null || query.trim().isEmpty()) {
             return List.of();

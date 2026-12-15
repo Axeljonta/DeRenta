@@ -1,0 +1,33 @@
+.reservation-summary-column h3 {
+  margin: 14px 0 8px;
+  color: #070b3a;
+}
+
+.reservation-description {
+  color: #475467;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.reservation-dates-summary {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e4e7ec;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reservation-dates-summary > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.reservation-total {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed #d0d5dd;
+  font-size: 1.05rem;
+  color: #070b3a;
+}

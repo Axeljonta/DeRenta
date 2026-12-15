@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,4 +28,21 @@ public interface ICarRepository extends JpaRepository<Car,Long> {
             "LOWER(c.carName) LIKE LOWER(CONCAT('%', :query, '%'))")
     List<String> findNameSuggestions(@Param("query") String query);
 
+    @Query("SELECT DISTINCT c FROM Car c LEFT JOIN c.category cat WHERE " +
+            "(:query IS NULL OR :query = '' OR " +
+            "LOWER(c.carName) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(cat.name) LIKE LOWER(CONCAT('%', :query, '%'))) AND " +
+            "NOT EXISTS (" +
+            "   SELECT r FROM Reservation r WHERE r.car = c " +
+            "   AND r.status <> 'CANCELLED' " +
+            "   AND r.startDate <= :endDate AND r.endDate >= :startDate" +
+            ")")
+    List<Car> searchAvailableCars(
+            @Param("query") String query,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
+
 }
+
+

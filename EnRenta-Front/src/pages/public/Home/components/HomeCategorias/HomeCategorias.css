@@ -3,6 +3,7 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem 1rem;
+  z-index: 10;
 }
 
 .home-categorias-status {
@@ -15,12 +16,12 @@
 .home-categorias-grid {
   display: grid;
   gap: 1.25rem;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr)); 
 }
 
 .home-categoria-card {
   display: flex;
-  flex-direction: column;
+  flex-direction: column; 
   background-color: #ffffff;
   border-radius: 10px;
   overflow: hidden;

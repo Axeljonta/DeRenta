@@ -7,15 +7,16 @@ import com.EnRenta_Back.dto.ReservationResponseDTO;
 import com.EnRenta_Back.service.ICarService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
 @RequestMapping("/cars")
-@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class CarController {
 
@@ -82,5 +83,14 @@ public class CarController {
     @GetMapping("/{id}/occupied-dates")
     public ResponseEntity<List<ReservationResponseDTO>> getOccupiedDates(@PathVariable Long id) {
         return ResponseEntity.ok(carService.getOccupiedDateRanges(id));
+    }
+
+    @GetMapping("/search/available")
+    public ResponseEntity<List<CarResponseDTO>> searchAvailableCars(
+            @RequestParam(required = false) String query,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+        return ResponseEntity.ok(carService.searchAvailableCars(query, startDate, endDate));
     }
 }

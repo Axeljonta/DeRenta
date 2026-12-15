@@ -2,15 +2,28 @@
 .homeRecomendaciones{
     background-color: var(--color-primary);
 }
+
+.homeBuscador {
+    background-color: var(--color-primary);
+    overflow: visible;
+}
+
+.homeCategorias {
+    background-color: var(--color-secondary);
+}
+
+.homeCategorias h3 {
+    text-align: center; 
+    color: var(--color-primary);
+    padding: var(--spacing-md) 0;
+    z-index: 10;
+}
+
 .homeRecomendaciones h3 {
     background: linear-gradient(180deg,var(--color-background)75%, rgba(0, 1, 44, 1) 100%);
     text-align: center; 
     color: var(--color-primary);
     padding: var(--spacing-lg) 0;
-}
-
-.homeCategorias {
-    background-color: var(--color-secondary);
 }
 
 @media screen and (min-width: 350px) and (max-width: 767px) {

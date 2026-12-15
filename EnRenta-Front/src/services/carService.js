@@ -106,4 +106,17 @@ export const carService = {
   const response = await axios.get(`/cars/${carId}/occupied-dates`);
   return response.data; 
 },
+
+// Buscar autos disponibles por rango de fechas (y opcionalmente nombre/categoría)
+  searchAvailableCars: async (query, startDate, endDate) => {
+    try {
+      const response = await axios.get(`${API_URL}/search/available`, {
+        params: { query, startDate, endDate },
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Error searching available cars:", error);
+      throw error.response?.data || "Error al buscar vehículos disponibles";
+    }
+  },
 }

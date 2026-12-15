@@ -23,6 +23,7 @@ import  UserList  from "./pages/Admin/UserList/UserList.jsx";
 import { PublicRoute , ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute.jsx';
 import FeatureAdmin from './pages/Admin/FeatureAdmin/FeatureAdmin.jsx';
 import { FavoritesProvider } from './context/FavoritesContext.jsx';
+import { ReservationPage } from './pages/public/ReservationPage/ReservationPage.jsx';
 
 function App() {
 
@@ -104,6 +105,15 @@ function App() {
               element={
                 <ProtectedRoute user={user}>
                   <FavoritesPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/cars/:id/reserve"
+              element={
+                <ProtectedRoute user={user}>
+                  <ReservationPage user={user} />
                 </ProtectedRoute>
               }
             />

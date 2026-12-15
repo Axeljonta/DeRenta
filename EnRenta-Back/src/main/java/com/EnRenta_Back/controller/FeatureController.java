@@ -11,7 +11,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/features")
-@CrossOrigin(origins = "*") // Ajustá las orígenes según la URL de tu frontend
 @RequiredArgsConstructor
 public class FeatureController {
 

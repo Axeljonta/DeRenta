@@ -98,10 +98,7 @@ const CarList = () => {
                   </td>
                   <td>
                     {car.pricePerDay != null
-                      ? `$${Number(car.pricePerDay).toLocaleString("es-AR", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}`
+                      ? `$${Number(car.pricePerDay).toLocaleString("es-AR", )}`
                       : "Sin precio"}
                   </td>
                   <td className="col-category">

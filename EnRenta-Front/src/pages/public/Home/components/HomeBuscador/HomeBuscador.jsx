@@ -83,8 +83,14 @@ export const HomeBuscador = () => {
     setEndDate(value);
   };
 
-  const handleSubmit = async (e) => {
+ const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if ((startDate && !endDate) || (!startDate && endDate)) {
+      setDateError("Seleccioná tanto la fecha de retiro como la de devolución.");
+      return;
+    }
+
     if (startDate && endDate && endDate < startDate) {
       setDateError("La fecha de devolución no puede ser anterior al retiro.");
       return;
@@ -96,7 +102,12 @@ export const HomeBuscador = () => {
     setHasSearched(true);
 
     try {
-      const data = await carService.searchCars(query.trim());
+      const cleanQuery = query.trim();
+      const data =
+        startDate && endDate
+          ? await carService.searchAvailableCars(cleanQuery, startDate, endDate)
+          : await carService.searchCars(cleanQuery);
+
       setResults(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Error al buscar vehículos:", error);
@@ -105,7 +116,6 @@ export const HomeBuscador = () => {
       setLoading(false);
     }
   };
-
   const handleClear = () => {
     setQuery("");
     setStartDate("");

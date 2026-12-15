@@ -24,6 +24,8 @@ export const CarAvailability = ({ carId }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  
+
   // Mes base del calendario doble (izquierdo = baseMonth, derecho = baseMonth + 1)
   const [baseDate, setBaseDate] = useState(() => {
     const now = new Date();
@@ -104,6 +106,24 @@ export const CarAvailability = ({ carId }) => {
   };
 
   const handleGoToReservation = () => {
+    const loggedUser = localStorage.getItem("user");
+
+    if (!loggedUser) {
+      navigate("/login", {
+        state: {
+          from: `/cars/${carId}/reserve`,
+          bookingData: {
+            carId,
+            startDate: selectedStart,
+            endDate: selectedEnd,
+          },
+          authWarning:
+            "El inicio de sesión es obligatorio para realizar una reserva. En caso de no estar registrado, deberás registrarte.",
+        },
+      });
+      return;
+    }
+
     navigate(`/cars/${carId}/reserve`, {
       state: {
         carId,

@@ -1,5 +1,6 @@
 package com.EnRenta_Back.service.implement;
 
+import com.EnRenta_Back.configuration.JwtService;
 import com.EnRenta_Back.dto.LoginRequestDTO;
 import com.EnRenta_Back.dto.UserRequestDTO;
 import com.EnRenta_Back.dto.UserResponseDTO;
@@ -26,6 +27,7 @@ public class UserServiceImpl implements IUserService {
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
     private final EmailService emailService;
+    private final JwtService jwtService;
 
 
     //Getters
@@ -94,7 +96,9 @@ public class UserServiceImpl implements IUserService {
             throw new RuntimeException("Contraseña incorrecta.");
         }
 
-        return userMapper.toResponseDTO(user);
+        UserResponseDTO response = userMapper.toResponseDTO(user);
+        response.setToken(jwtService.generateToken(user));
+        return response;
     }
 
     //Put

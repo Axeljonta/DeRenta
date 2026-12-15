@@ -2,10 +2,7 @@ package com.EnRenta_Back.dto;
 
 import com.EnRenta_Back.entity.Category;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -28,6 +25,7 @@ public class CarRequestDTO {
     @DecimalMin(value = "0.01", message = "El precio por día debe ser mayor a 0")
     private BigDecimal pricePerDay;
 
+    @NotEmpty(message = "Debe agregar al menos una imagen del vehículo")
     @Valid
     private List<CarImageRequestDTO> images;
 
