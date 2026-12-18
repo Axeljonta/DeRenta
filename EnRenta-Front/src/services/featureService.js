@@ -1,7 +1,7 @@
-import axios from 'axios';
+import axios from "axios";
 
-// Ajustá la URL al puerto y ruta que use tu backend
-const API_URL = 'http://localhost:8080/features';
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const API_URL = `${BASE_URL}/features`;
 
 export const featureService = {
   // Obtener todas las características
@@ -32,5 +32,5 @@ export const featureService = {
   delete: async (id) => {
     const response = await axios.delete(`${API_URL}/${id}`);
     return response.data;
-  }
+  },
 };

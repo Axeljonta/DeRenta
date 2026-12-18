@@ -7,14 +7,15 @@ const FeatureAdmin = () => {
   const [features, setFeatures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
-  // Estado para el formulario de creación
+  const [editingId, setEditingId] = useState(null);
   const [newFeature, setNewFeature] = useState({
     featureName: '',
     featureIcon: ''
   });
 
-  // Cargar lista de características al montar
   useEffect(() => {
     loadFeatures();
   }, []);
@@ -33,24 +34,82 @@ const FeatureAdmin = () => {
     }
   };
 
+  const validateForm = () => {
+    const errors = {};
+    const name = newFeature.featureName.trim();
+    const icon = newFeature.featureIcon.trim();
+
+    if (!name) {
+      errors.featureName = 'El nombre es obligatorio.';
+    } else if (name.length < 2) {
+      errors.featureName = 'Debe tener al menos 2 caracteres.';
+    }
+
+    if (!icon) {
+      errors.featureIcon = 'El ícono es obligatorio.';
+    } else if (!FaIcons[icon]) {
+      errors.featureIcon = 'Ícono no encontrado en react-icons/fa6 (ej: FaWifi, FaSnowflake).';
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setNewFeature({
-      ...newFeature,
+    setNewFeature((prev) => ({
+      ...prev,
       [name]: value
+    }));
+
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+    if (formError) setFormError('');
+  };
+
+  const handleEdit = (item) => {
+    setEditingId(item.id);
+    setNewFeature({
+      featureName: item.featureName,
+      featureIcon: item.featureIcon
     });
+    setFieldErrors({});
+    setFormError('');
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setNewFeature({ featureName: '', featureIcon: '' });
+    setFieldErrors({});
+    setFormError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!newFeature.featureName.trim() || !newFeature.featureIcon.trim()) return;
+    setFormError('');
+
+    if (!validateForm()) return;
+
+    const payload = {
+      featureName: newFeature.featureName.trim(),
+      featureIcon: newFeature.featureIcon.trim()
+    };
 
     try {
-      await featureService.create(newFeature);
-      setNewFeature({ featureName: '', featureIcon: '' });
+      if (editingId) {
+        await featureService.update(editingId, payload);
+      } else {
+        await featureService.create(payload);
+      }
+      handleCancelEdit();
       loadFeatures();
     } catch (err) {
-      alert(err.response?.data || 'Error al guardar la característica.');
+      const serverMsg =
+        typeof err.response?.data === 'string'
+          ? err.response.data
+          : err.response?.data?.message || 'Error al guardar la característica.';
+      setFormError(serverMsg);
       console.error(err);
     }
   };
@@ -60,16 +119,20 @@ const FeatureAdmin = () => {
 
     try {
       await featureService.delete(id);
+      if (editingId === id) handleCancelEdit();
+      setError(null);
       loadFeatures();
     } catch (err) {
-      alert('No se pudo eliminar la característica.');
+      setError('No se pudo eliminar la característica.');
       console.error(err);
     }
   };
-  
+
   const renderIcon = (iconName) => {
     const IconComponent = FaIcons[iconName];
-    return IconComponent ? <IconComponent className="feature-icon-preview" /> : <FaIcons.FaCircleQuestion className="feature-icon-preview" />;
+    return IconComponent
+      ? <IconComponent className="feature-icon-preview" />
+      : <FaIcons.FaCircleQuestion className="feature-icon-preview" />;
   };
 
   return (
@@ -79,42 +142,54 @@ const FeatureAdmin = () => {
       </div>
 
       <div className="feature-admin-content">
-        {/* Formulario para agregar nueva característica */}
-        <form onSubmit={handleSubmit} className="feature-admin-form">
+        <form onSubmit={handleSubmit} className="feature-admin-form" noValidate>
           <div className="feature-form-group">
             <input
               type="text"
               name="featureName"
-              className="feature-form-input"
+              className={`feature-form-input ${fieldErrors.featureName ? 'feature-form-input-error' : ''}`}
               placeholder="Nombre (ej. Aire Acondicionado)"
               value={newFeature.featureName}
               onChange={handleInputChange}
-              required
             />
+            {fieldErrors.featureName && (
+              <span className="feature-field-error">{fieldErrors.featureName}</span>
+            )}
           </div>
 
           <div className="feature-form-group">
             <input
               type="text"
               name="featureIcon"
-              className="feature-form-input"
+              className={`feature-form-input ${fieldErrors.featureIcon ? 'feature-form-input-error' : ''}`}
               placeholder="react-icons/fa6 (ej: FaSnowflake, FaWifi, FaCar, FaLock)."
               value={newFeature.featureIcon}
               onChange={handleInputChange}
-              required
             />
+            {fieldErrors.featureIcon && (
+              <span className="feature-field-error">{fieldErrors.featureIcon}</span>
+            )}
           </div>
 
           <button type="submit" className="btn btn-primary">
-            Agregar
+            {editingId ? 'Guardar cambios' : 'Agregar'}
           </button>
+
+          {editingId && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleCancelEdit}
+            >
+              Cancelar
+            </button>
+          )}
         </form>
 
-        {/* Mensajes de estado */}
+        {formError && <p className="feature-message feature-message-error">{formError}</p>}
         {loading && <p className="feature-message">Cargando características...</p>}
         {error && <p className="feature-message feature-message-error">{error}</p>}
 
-        {/* Listado de características */}
         {!loading && (
           <table className="feature-admin-table">
             <thead className="feature-admin-table-header">
@@ -135,12 +210,24 @@ const FeatureAdmin = () => {
                       {renderIcon(item.featureIcon)}
                     </span>
                   </td>
-                  <td>
-                    <button 
+                  <td className="feature-actions-cell">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(item)}
+                      className="btn btn-secondary"
+                      title="Editar"
+                      aria-label={`Editar ${item.featureName}`}
+                    >
+                      <FaIcons.FaPencil />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => handleDelete(item.id)}
                       className="btn btn-danger"
+                      title="Eliminar"
+                      aria-label={`Eliminar ${item.featureName}`}
                     >
-                      Eliminar
+                      <FaIcons.FaTrash />
                     </button>
                   </td>
                 </tr>
@@ -155,7 +242,6 @@ const FeatureAdmin = () => {
             </tbody>
           </table>
         )}
-        
       </div>
     </div>
   );

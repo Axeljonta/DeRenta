@@ -10,6 +10,7 @@ export const useAllCars = () => {
     const fetchCars = async () => {
       try {
         setLoading(true);
+        setError(null);
         const data = await carService.getAllCars();
         setCars(data);
       } catch (err) {

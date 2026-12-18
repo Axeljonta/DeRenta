@@ -13,15 +13,42 @@ import "./CarDetail.css";
 const CarDetail = () => {
 
     const response = useCarById();
-    const car = response?.car;
-    const navigate = useNavigate();
+  const car = response?.car;
+  const loading = response?.loading;
+  const error = response?.error;
+  const navigate = useNavigate();
 
-    const [isShareOpen, setIsShareOpen] = useState(false);
-    
+  const [isShareOpen, setIsShareOpen] = useState(false);
 
-    if (!car || response.loading) { 
-        return <p>Cargando galería...</p>; 
-    }
+  if (loading) {
+    return (
+      <section className="product-detail">
+        <p className="product-status-message">Cargando galería...</p>
+      </section>
+    );
+  }
+
+  if (error || !car) {
+    return (
+      <section className="product-detail">
+        <div className="product-error-box">
+          <h2>No se pudo cargar el vehículo</h2>
+          <p>
+            {typeof error === "string"
+              ? error
+              : "El vehículo solicitado no existe o no está disponible en este momento."}
+          </p>
+          <button
+            type="button"
+            className="product-back-btn"
+            onClick={() => navigate("/modelos")}
+          >
+            <FaAngleDoubleLeft /> Ver modelos disponibles
+          </button>
+        </div>
+      </section>
+    );
+  }
 
     return ( 
     

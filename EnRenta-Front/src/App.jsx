@@ -24,6 +24,7 @@ import { PublicRoute , ProtectedRoute } from './components/ProtectedRoute/Protec
 import FeatureAdmin from './pages/Admin/FeatureAdmin/FeatureAdmin.jsx';
 import { FavoritesProvider } from './context/FavoritesContext.jsx';
 import { ReservationPage } from './pages/public/ReservationPage/ReservationPage.jsx';
+import NotFound from './pages/public/NotFound/NotFound.jsx';
 
 function App() {
 
@@ -168,6 +169,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            {/* Ruta 404 para cualquier URL inexistente */}
+            <Route path="*" element={<NotFound />} />
           </Routes> 
       </main>
       <section className="homeFooter">

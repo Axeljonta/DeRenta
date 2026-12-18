@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { userService } from "../../../services/userService";
 import "./RegisterForm.css";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export const RegisterForm = () => {
   const [formData, setFormData] = useState({
     firstName: "",
@@ -12,12 +14,47 @@ export const RegisterForm = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [success, setSuccess] = useState(false);
-  
-  // Estado para guardar el email del usuario registrado y el estado del reenvío
+
   const [registeredEmail, setRegisteredEmail] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState(null);
+
+  const validateForm = () => {
+    const errors = {};
+    const firstName = formData.firstName.trim();
+    const lastName = formData.lastName.trim();
+    const email = formData.email.trim();
+    const password = formData.password;
+
+    if (!firstName) {
+      errors.firstName = "El nombre es obligatorio.";
+    } else if (firstName.length < 2) {
+      errors.firstName = "Debe tener al menos 2 caracteres.";
+    }
+
+    if (!lastName) {
+      errors.lastName = "El apellido es obligatorio.";
+    } else if (lastName.length < 2) {
+      errors.lastName = "Debe tener al menos 2 caracteres.";
+    }
+
+    if (!email) {
+      errors.email = "El email es obligatorio.";
+    } else if (!EMAIL_REGEX.test(email)) {
+      errors.email = "Ingresá un correo electrónico válido.";
+    }
+
+    if (!password) {
+      errors.password = "La contraseña es obligatoria.";
+    } else if (password.length < 6) {
+      errors.password = "Debe tener al menos 6 caracteres.";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -25,29 +62,46 @@ export const RegisterForm = () => {
       ...prev,
       [name]: value,
     }));
+
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+    if (error) setError(null);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setSuccess(false);
     setResendMessage(null);
 
+    if (!validateForm()) return;
+
+    setLoading(true);
     try {
-      await userService.registerUser(formData);
-      setRegisteredEmail(formData.email); // Guardamos el email para el reenvío
+      const payload = {
+        ...formData,
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim(),
+      };
+      await userService.registerUser(payload);
+      setRegisteredEmail(payload.email);
       setSuccess(true);
       setFormData({ firstName: "", lastName: "", email: "", password: "" });
+      setFieldErrors({});
     } catch (err) {
       console.error("Error al registrar usuario:", err);
-      setError(typeof err === "string" ? err : err.message || "Error al registrar la cuenta");
+      setError(
+        typeof err === "string"
+          ? err
+          : err.message || "Error al registrar la cuenta"
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // Función exclusiva para el botón de reenvío
   const handleResend = async () => {
     setResendLoading(true);
     setResendMessage(null);
@@ -65,46 +119,41 @@ export const RegisterForm = () => {
     <div className="rf-card">
       <h2 className="rf-title">Crear Cuenta</h2>
 
-      {/* Si se registró con éxito, mostramos el mensaje y el botón de reenvío */}
       {success ? (
-        <div style={{ textAlign: "center", padding: "15px 0" }}>
-          <div className="rf-alert rf-alert-success" style={{ marginBottom: "15px" }}>
+        <div className="rf-success-box">
+          <div className="rf-alert rf-alert-success rf-success-alert">
             ¡Usuario registrado con éxito! Te enviamos un correo de confirmación.
           </div>
 
-          <button 
-            type="button" 
-            onClick={handleResend} 
-            className="rf-submit-btn" 
+          <button
+            type="button"
+            onClick={handleResend}
+            className="rf-submit-btn rf-resend-btn"
             disabled={resendLoading}
-            style={{ marginBottom: "10px" }}
           >
             {resendLoading ? "Enviando..." : "¿No llegó? Reenviar correo"}
           </button>
 
-          {resendMessage && (
-            <p style={{ fontSize: "13px", marginTop: "10px", fontWeight: "bold" }}>
-              {resendMessage}
-            </p>
-          )}
+          {resendMessage && <p className="rf-resend-message">{resendMessage}</p>}
         </div>
       ) : (
-        /* Tu formulario original intacto */
         <>
           {error && <div className="rf-alert rf-alert-error">{error}</div>}
 
-          <form onSubmit={handleSubmit} className="rf-form">
+          <form onSubmit={handleSubmit} className="rf-form" noValidate>
             <div className="rf-field-group">
               <label htmlFor="firstName" className="rf-label">Nombre</label>
               <input
                 id="firstName"
                 type="text"
                 name="firstName"
-                className="rf-input"
+                className={`rf-input ${fieldErrors.firstName ? "rf-input-error" : ""}`}
                 value={formData.firstName}
                 onChange={handleChange}
-                required
               />
+              {fieldErrors.firstName && (
+                <span className="rf-field-error">{fieldErrors.firstName}</span>
+              )}
             </div>
 
             <div className="rf-field-group">
@@ -113,11 +162,13 @@ export const RegisterForm = () => {
                 id="lastName"
                 type="text"
                 name="lastName"
-                className="rf-input"
+                className={`rf-input ${fieldErrors.lastName ? "rf-input-error" : ""}`}
                 value={formData.lastName}
                 onChange={handleChange}
-                required
               />
+              {fieldErrors.lastName && (
+                <span className="rf-field-error">{fieldErrors.lastName}</span>
+              )}
             </div>
 
             <div className="rf-field-group">
@@ -126,11 +177,13 @@ export const RegisterForm = () => {
                 id="email"
                 type="email"
                 name="email"
-                className="rf-input"
+                className={`rf-input ${fieldErrors.email ? "rf-input-error" : ""}`}
                 value={formData.email}
                 onChange={handleChange}
-                required
               />
+              {fieldErrors.email && (
+                <span className="rf-field-error">{fieldErrors.email}</span>
+              )}
             </div>
 
             <div className="rf-field-group">
@@ -139,11 +192,13 @@ export const RegisterForm = () => {
                 id="password"
                 type="password"
                 name="password"
-                className="rf-input"
+                className={`rf-input ${fieldErrors.password ? "rf-input-error" : ""}`}
                 value={formData.password}
                 onChange={handleChange}
-                required
               />
+              {fieldErrors.password && (
+                <span className="rf-field-error">{fieldErrors.password}</span>
+              )}
             </div>
 
             <button type="submit" className="rf-submit-btn" disabled={loading}>

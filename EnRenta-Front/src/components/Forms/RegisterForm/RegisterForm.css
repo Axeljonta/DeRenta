@@ -48,6 +48,20 @@
   border-color: var(--color-accent);
 }
 
+.rf-input-error {
+  border-color: var(--color-error);
+}
+
+.rf-input-error:focus {
+  border-color: var(--color-error);
+}
+
+.rf-field-error {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-error);
+}
+
 .rf-submit-btn {
   width: 100%;
   padding: 0.75rem;
@@ -89,4 +103,23 @@
   background-color: #fed7d7;
   color: var(--color-error);
   border: 1px solid #feb2b2;
+}
+
+.rf-success-box {
+  text-align: center;
+  padding: 15px 0;
+}
+
+.rf-success-alert {
+  margin-bottom: 15px;
+}
+
+.rf-resend-btn {
+  margin-bottom: 10px;
+}
+
+.rf-resend-message {
+  font-size: 13px;
+  margin-top: 10px;
+  font-weight: bold;
 }

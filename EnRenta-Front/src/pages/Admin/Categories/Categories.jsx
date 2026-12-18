@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { categoryService } from "../../../services/categoryService";
+import "./Categories.css";
 
 const initialForm = {
   name: "",
@@ -7,18 +8,32 @@ const initialForm = {
   imageUrl: "",
 };
 
+const isValidUrl = (value) => {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 const Categories = () => {
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(initialForm);
   const [editingCategory, setEditingCategory] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState(null);
 
   const loadCategories = async () => {
     try {
       const data = await categoryService.getAllCategories();
       setCategories(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error("Error al cargar categorías:", error);
+      setError(null);
+    } catch (err) {
+      console.error("Error al cargar categorías:", err);
+      setError("Error al cargar las categorías.");
     }
   };
 
@@ -26,12 +41,37 @@ const Categories = () => {
     loadCategories();
   }, []);
 
+  const validateForm = () => {
+    const errors = {};
+    const name = form.name.trim();
+    const imageUrl = form.imageUrl.trim();
+
+    if (!name) {
+      errors.name = "El título es obligatorio.";
+    } else if (name.length < 2) {
+      errors.name = "Debe tener al menos 2 caracteres.";
+    }
+
+    if (imageUrl && !isValidUrl(imageUrl)) {
+      errors.imageUrl = "Ingresá una URL válida (http:// o https://).";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
+
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+    if (error) setError(null);
+    if (successMessage) setSuccessMessage(null);
   };
 
   const handleEditClick = (category) => {
@@ -41,11 +81,15 @@ const Categories = () => {
       description: category.description || "",
       imageUrl: category.imageUrl || "",
     });
+    setFieldErrors({});
+    setError(null);
+    setSuccessMessage(null);
   };
 
   const handleCancelEdit = () => {
     setEditingCategory(null);
     setForm(initialForm);
+    setFieldErrors({});
   };
 
   const handleDeleteClick = async (category) => {
@@ -53,6 +97,9 @@ const Categories = () => {
       `¿Seguro que querés eliminar la categoría "${category.name}"?`
     );
     if (!confirmed) return;
+
+    setError(null);
+    setSuccessMessage(null);
 
     try {
       setLoading(true);
@@ -63,13 +110,13 @@ const Categories = () => {
         handleCancelEdit();
       }
 
-      alert("Categoría eliminada correctamente");
-    } catch (error) {
-      console.error("Error al eliminar categoría:", error);
-      alert(
-        typeof error === "string"
-          ? error
-          : "Error al eliminar la categoría (verificá si tiene autos asociados)"
+      setSuccessMessage("Categoría eliminada correctamente.");
+    } catch (err) {
+      console.error("Error al eliminar categoría:", err);
+      setError(
+        typeof err === "string"
+          ? err
+          : "Error al eliminar la categoría (verificá si tiene autos asociados)."
       );
     } finally {
       setLoading(false);
@@ -78,7 +125,10 @@ const Categories = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
+    setError(null);
+    setSuccessMessage(null);
+
+    if (!validateForm()) return;
 
     const payload = {
       name: form.name.trim(),
@@ -104,7 +154,7 @@ const Categories = () => {
           )
         );
         handleCancelEdit();
-        alert("Categoría actualizada correctamente");
+        setSuccessMessage("Categoría actualizada correctamente.");
       } else {
         const created = await categoryService.createCategory(payload);
         if (created?.id) {
@@ -113,12 +163,13 @@ const Categories = () => {
           await loadCategories();
         }
         setForm(initialForm);
-        alert("Categoría creada correctamente");
+        setFieldErrors({});
+        setSuccessMessage("Categoría creada correctamente.");
       }
-    } catch (error) {
-      console.error("Error al guardar categoría:", error);
-      alert(
-        typeof error === "string" ? error : "Error al guardar la categoría"
+    } catch (err) {
+      console.error("Error al guardar categoría:", err);
+      setError(
+        typeof err === "string" ? err : "Error al guardar la categoría."
       );
     } finally {
       setLoading(false);
@@ -133,18 +184,30 @@ const Categories = () => {
         </div>
 
         <div className="admin-list-content">
-          <form onSubmit={handleSubmit} className="admin-list-form">
+          {error && (
+            <p className="category-message category-message-error">{error}</p>
+          )}
+          {successMessage && (
+            <p className="category-message category-message-success">
+              {successMessage}
+            </p>
+          )}
+
+          <form onSubmit={handleSubmit} className="admin-list-form" noValidate>
             <div>
               <label htmlFor="name">Título</label>
               <input
                 id="name"
                 name="name"
                 type="text"
+                className={fieldErrors.name ? "category-input-error" : ""}
                 value={form.name}
                 onChange={handleChange}
                 placeholder="Ej: DEPORTIVO"
-                required
               />
+              {fieldErrors.name && (
+                <span className="category-field-error">{fieldErrors.name}</span>
+              )}
             </div>
 
             <div>
@@ -165,10 +228,16 @@ const Categories = () => {
                 id="imageUrl"
                 name="imageUrl"
                 type="text"
+                className={fieldErrors.imageUrl ? "category-input-error" : ""}
                 value={form.imageUrl}
                 onChange={handleChange}
                 placeholder="https://example.com/imagen.jpg"
               />
+              {fieldErrors.imageUrl && (
+                <span className="category-field-error">
+                  {fieldErrors.imageUrl}
+                </span>
+              )}
             </div>
 
             <div className="admin-list-form-actions">
@@ -212,10 +281,10 @@ const Categories = () => {
                 <tr key={category.id} className="admin-list-table-row">
                   <td>{category.id}</td>
                   <td>{category.name}</td>
-                  <td       
+                  <td
                     className="col-description"
                     title={category.description || "Sin descripción"}
-                    >
+                  >
                     {category.description || "Sin descripción"}
                   </td>
                   <td>

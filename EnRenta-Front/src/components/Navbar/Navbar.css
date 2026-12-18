@@ -134,7 +134,7 @@
     font-size: var(--text-xs);
   }
   .navbar-user-name {
-    display: none; /* En pantallas muy chicas oculta el texto y deja solo el Avatar */
+    display: none;
   }
 }
 
@@ -169,6 +169,18 @@
   color: var(--color-text);
 }
 
+/* ===== BOTÓN ADMIN ===== */
+.navbar-btn-admin {
+  background: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.navbar-btn-admin:hover {
+  background: var(--color-secondary);
+  color: var(--color-text);
+}
+
 /* ===== BOTÓN INICIAR SESIÓN / CERRAR SESIÓN ===== */
 .navbar-btn-login:hover,
 .navbar-btn-logout:hover,
@@ -183,66 +195,7 @@
   gap: 10px;
 }
 
-/* ===== SIDEBAR LATERAL ===== */
-.sidebar {
-  position: fixed;
-  top: 72px;
-  left: 0;
-  width: 100%;
-  height: calc(100vh - 72px);
-  background: var(--color-primary);
-  padding: 28px 20px;
-  overflow-y: auto;
-  transform: translateX(-100%);
-  opacity: 0;
-  visibility: hidden;
-  transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;
-  z-index: 999;
-}
-
-.sidebar.active {
-  transform: translateX(0);
-  opacity: 1;
-  visibility: visible;
-}
-
-.sidebar ul {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sidebar ul li {
-  width: 100%;
-  border-bottom: 2px solid var(--color-accent2);
-  transition: border-color 0.25s ease;
-}
-
-.sidebar ul li:hover {
-  border-bottom-color: var(--color-accent);
-}
-
-.sidebar ul li a {
-  display: block;
-  width: 100%;
-  padding: 14px 10px;
-  text-align: left;
-  letter-spacing: 3px;
-  text-decoration: none;
-  font-weight: 600;
-  color: var(--color-surface);
-  transition: color 0.25s ease, transform 0.25s ease;
-}
-
-.sidebar ul li a:hover {
-  color: var(--color-accent);
-  transform: translateX(4px);
-}
-
+/* ===== FAVORITOS ===== */
 .navbar-item-favorites {
   display: flex;
   align-items: center;
@@ -261,50 +214,4 @@
 .navbar-fav-link:hover {
   color: var(--color-accent);
   transform: scale(1.08);
-}
-
-/* Mobile */
-@media screen and (min-width: 350px) and (max-width: 767px) {
-  .sidebar {
-    top: 75px;
-    height: calc(100vh - 75px);
-    padding: 24px 18px;
-  }
-
-  .sidebar ul li a {
-    font-size: var(--text-md2);
-    letter-spacing: 2px;
-  }
-}
-
-/* Tablet */
-@media screen and (min-width: 768px) and (max-width: 1023px) {
-  .sidebar {
-    top: 80px;
-    width: 35vw;
-    min-width: 260px;
-    height: calc(100vh - 80px);
-    padding: 28px 22px;
-  }
-
-  .sidebar ul li a {
-    font-size: var(--text-lg);
-    letter-spacing: 3px;
-  }
-}
-
-/* Desktop */
-@media screen and (min-width: 1024px) {
-  .sidebar {
-    top: 90px;
-    width: 18vw;
-    min-width: 230px;
-    height: calc(100vh - 90px);
-    padding: 32px 24px;
-  }
-
-  .sidebar ul li a {
-    font-size: var(--text-xl);
-    letter-spacing: 3px;
-  }
 }

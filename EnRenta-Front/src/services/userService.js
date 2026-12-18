@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/users";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const API_URL = `${BASE_URL}/users`;
 
 axios.interceptors.request.use((req) => {
   const storedUser = localStorage.getItem("user");
@@ -16,30 +17,32 @@ axios.interceptors.request.use((req) => {
 // Configuración de headers por defecto para JSON
 const config = {
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 };
 
 export const userService = {
-  //Obtener todos los usuarios
+  // Obtener todos los usuarios
   getAllUsers: async () => {
     const response = await axios.get(`${API_URL}/allUsers`);
     return response.data;
   },
 
-  //Obtener usuario por ID
+  // Obtener usuario por ID
   getUserById: async (id) => {
     const response = await axios.get(`${API_URL}/${id}`);
     return response.data;
   },
 
-  //Buscar usuario por Email
+  // Buscar usuario por Email
   getUserByEmail: async (email) => {
-    const response = await axios.get(`${API_URL}/email?email=${encodeURIComponent(email)}`);
+    const response = await axios.get(
+      `${API_URL}/email?email=${encodeURIComponent(email)}`
+    );
     return response.data;
   },
 
-  //Registrar nuevo usuario
+  // Registrar nuevo usuario
   registerUser: async (userData) => {
     try {
       const response = await axios.post(`${API_URL}/register`, userData, config);
@@ -61,27 +64,29 @@ export const userService = {
     }
   },
 
-  //Login usuario
+  // Login usuario
   loginUser: async (credentials) => {
     try {
       const response = await axios.post(`${API_URL}/login`, credentials, config);
-      if (response.data){
+      if (response.data) {
         localStorage.setItem("user", JSON.stringify(response.data));
       }
       return response.data;
-    }catch (error) {
-      if (error.response && (error.response.status === 401 || error.response.status === 400)) {
+    } catch (error) {
+      if (
+        error.response &&
+        (error.response.status === 401 || error.response.status === 400)
+      ) {
         throw "Correo electrónico o contraseña incorrectos";
       }
       throw "Error al conectar con el servidor. Intente más tarde.";
     }
-
   },
-  
+
   resendConfirmation: async (email) => {
     try {
       const response = await axios.post(`${API_URL}/resend-confirmation`, null, {
-        params: { email }
+        params: { email },
       });
       return response.data;
     } catch (error) {
@@ -89,30 +94,34 @@ export const userService = {
     }
   },
 
-  //Obtener usuario logueado
+  // Obtener usuario logueado
   getLoggedInUser: () => {
     const user = localStorage.getItem("user");
     return user ? JSON.parse(user) : null;
   },
 
-  //Cerrar sesión
+  // Cerrar sesión
   logoutUser: () => {
     localStorage.removeItem("user");
   },
 
-  //Actualizar usuario
+  // Actualizar usuario
   updateUser: async (id, userData) => {
     const response = await axios.put(`${API_URL}/${id}`, userData, config);
     return response.data;
   },
 
-  //Cambiar Rol de usuario
+  // Cambiar Rol de usuario
   updateUserRole: async (id, newRole) => {
-    const response = await axios.patch(`${API_URL}/${id}/role`, { role: newRole }, config);
+    const response = await axios.patch(
+      `${API_URL}/${id}/role`,
+      { role: newRole },
+      config
+    );
     return response.data;
   },
 
-  //Eliminar usuario
+  // Eliminar usuario
   deleteUser: async (id) => {
     const response = await axios.delete(`${API_URL}/${id}`);
     return response.data;

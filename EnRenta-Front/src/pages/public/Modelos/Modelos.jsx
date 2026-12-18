@@ -1,4 +1,4 @@
-import {useAllCars} from "../../../hooks/useAllCars.js";
+import { useAllCars } from "../../../hooks/useAllCars.js";
 import { CarCard } from "../../../components/CarCard/CarCard.jsx";
 import { useState } from "react";
 import { Pagination } from "../../../components/Pagination/Pagination.jsx";
@@ -7,16 +7,11 @@ import { CategoryFilter } from "./components/CategoryFilter.jsx";
 import { useSearchParams } from "react-router-dom";
 
 function Modelos() {
-  // Recuperamos array de autos
-  const { cars, loading } = useAllCars();
+  const { cars, loading, error } = useAllCars();
 
-  
-
-  // Estado para la paginación
   const [currentPage, setCurrentPage] = useState(1);
-  const [carsQuantity, setCarsQuantity] = useState(6);
+  const [carsQuantity] = useState(6);
 
- // Param de categoría desde la URL 
   const [searchParams] = useSearchParams();
   const categoryParam = searchParams.get("category");
   const parsedCategoryId = categoryParam !== null ? Number(categoryParam) : null;
@@ -25,12 +20,10 @@ function Modelos() {
       ? parsedCategoryId
       : null;
 
-  // Estado inicializado con la categoría de la URL si existe
   const [selectedCategories, setSelectedCategories] = useState(
     initialCategoryId !== null ? [initialCategoryId] : []
   );
 
-  // Extraer categorías únicas por ID (evitando duplicados por referencia de objeto y nulls)
   const availableCategories = cars
     ? Array.from(
         new Map(
@@ -42,7 +35,6 @@ function Modelos() {
       )
     : [];
 
-  // Función para agregar o quitar IDs de categorías seleccionadas
   const handleCategoryChange = (categoryId) => {
     setSelectedCategories((prev) => {
       if (prev.includes(categoryId)) {
@@ -51,16 +43,14 @@ function Modelos() {
         return [...prev, categoryId];
       }
     });
-    setCurrentPage(1); // Reseteamos a la página 1 al filtrar
+    setCurrentPage(1);
   };
 
-  // Función para limpiar los filtros
   const handleClearFilters = () => {
     setSelectedCategories([]);
     setCurrentPage(1);
   };
 
-  // 1. FILTRADO
   const filteredCars = cars
     ? cars.filter((car) => {
         if (selectedCategories.length === 0) return true;
@@ -71,7 +61,6 @@ function Modelos() {
       })
     : [];
 
-  // 2. PAGINACIÓN SOBRE LOS AUTOS YA FILTRADOS
   const totalItems = filteredCars.length;
   const totalPages = Math.ceil(totalItems / carsQuantity);
 
@@ -87,14 +76,27 @@ function Modelos() {
   };
 
   if (loading) {
-    return <p>Cargando autos...</p>;
+    return (
+      <div className="modelos">
+        <p className="modelos-status-message">Cargando autos...</p>
+      </div>
+    );
   }
 
-  console.log({
-  urlCategory: searchParams.get("category"),
-  selectedCategories,
-  carCategories: cars?.map((c) => c.category?.id),
-});
+  if (error) {
+    return (
+      <div className="modelos">
+        <div className="modelos-error-box">
+          <h2>Error al cargar los vehículos</h2>
+          <p>
+            {typeof error === "string"
+              ? error
+              : "No se pudo conectar con el servidor. Verificá tu conexión e intentá nuevamente."}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="modelos">
@@ -102,7 +104,6 @@ function Modelos() {
         <h1>Nuestros modelos disponibles</h1>
       </div>
 
-      {/* Componente de filtros */}
       <CategoryFilter
         categories={availableCategories}
         selectedCategories={selectedCategories}
@@ -115,14 +116,13 @@ function Modelos() {
 
       <div className="modelos-container">
         {currentCars.length > 0 ? (
-          currentCars.map((car) => (
-            <CarCard
-              key={car.id}
-              car={car}
-            />
-          ))
+          currentCars.map((car) => <CarCard key={car.id} car={car} />)
         ) : (
-          <p>No se encontraron vehículos con las categorías seleccionadas.</p>
+          <p className="modelos-empty-message">
+            {!cars || cars.length === 0
+              ? "No hay vehículos disponibles en este momento."
+              : "No se encontraron vehículos con las categorías seleccionadas."}
+          </p>
         )}
       </div>
 

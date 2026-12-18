@@ -1,0 +1,23 @@
+.category-input-error {
+  border-color: #d9534f;
+}
+
+.category-field-error {
+  display: block;
+  font-size: 0.8rem;
+  color: #d9534f;
+  margin-top: 4px;
+}
+
+.category-message {
+  font-size: 0.95rem;
+  margin: 10px 0;
+}
+
+.category-message-error {
+  color: #d9534f;
+}
+
+.category-message-success {
+  color: #198754;
+}

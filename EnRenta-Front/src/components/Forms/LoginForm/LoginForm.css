@@ -81,3 +81,18 @@
   color: #742a2a;
   border: 1px solid #feb2b2;
 }
+
+.lf-input-error {
+  border-color: #d9534f;
+}
+
+.lf-input-error:focus {
+  border-color: #d9534f;
+}
+
+.lf-field-error {
+  display: block;
+  font-size: 0.8rem;
+  color: #d9534f;
+  margin-top: 4px;
+}

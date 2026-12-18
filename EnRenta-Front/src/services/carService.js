@@ -1,7 +1,8 @@
 //service/carService.js
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/cars";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const API_URL = `${BASE_URL}/cars`;
 
 const config = {
   headers: {
@@ -10,9 +11,7 @@ const config = {
 };
 
 export const carService = {
-
-    //GET
-    //obtener autos aleatorios
+  // GET: obtener autos aleatorios
   getRandomCars: async () => {
     try {
       const response = await axios.get(`${API_URL}/random`);
@@ -33,7 +32,7 @@ export const carService = {
     }
   },
 
-  //obtener auto por ID
+  // Obtener auto por ID
   getCarById: async (id) => {
     try {
       const response = await axios.get(`${API_URL}/${id}`);
@@ -44,7 +43,7 @@ export const carService = {
     }
   },
 
-  //Crear un nuevo auto (POST)
+  // Crear un nuevo auto (POST)
   createCar: async (carData) => {
     try {
       const response = await axios.post(API_URL, carData, config);
@@ -55,7 +54,7 @@ export const carService = {
     }
   },
 
-  //Actualizar auto (PUT)
+  // Actualizar auto (PUT)
   updateCar: async (id, carData) => {
     try {
       const response = await axios.put(`${API_URL}/${id}`, carData, config);
@@ -66,7 +65,7 @@ export const carService = {
     }
   },
 
-  // 6. Eliminar auto por ID (DELETE)
+  // Eliminar auto por ID (DELETE)
   deleteCar: async (id) => {
     try {
       const response = await axios.delete(`${API_URL}/${id}`);
@@ -102,12 +101,13 @@ export const carService = {
       throw error.response?.data || "Error al buscar vehículos";
     }
   },
-  getOccupiedDates: async (carId) => {
-  const response = await axios.get(`/cars/${carId}/occupied-dates`);
-  return response.data; 
-},
 
-// Buscar autos disponibles por rango de fechas (y opcionalmente nombre/categoría)
+  getOccupiedDates: async (carId) => {
+    const response = await axios.get(`${API_URL}/${carId}/occupied-dates`);
+    return response.data;
+  },
+
+  // Buscar autos disponibles por rango de fechas (y opcionalmente nombre/categoría)
   searchAvailableCars: async (query, startDate, endDate) => {
     try {
       const response = await axios.get(`${API_URL}/search/available`, {
@@ -119,4 +119,4 @@ export const carService = {
       throw error.response?.data || "Error al buscar vehículos disponibles";
     }
   },
-}
+};
