@@ -27,7 +27,8 @@ import { ReservationPage } from './pages/public/ReservationPage/ReservationPage.
 
 function App() {
 
-  const [user, setUser] = useState(null);
+  // Inicializa leyendo localStorage al instante (evita redirección al recargar /profile)
+  const [user, setUser] = useState(() => userService.getLoggedInUser());
 
   const navigate = useNavigate(); 
 
@@ -44,7 +45,7 @@ function App() {
     if (userData.role === 'ADMIN') {
       navigate('/admin');
     } else {
-      navigate('/Home');
+      navigate('/home');
     }
   }
 
@@ -61,11 +62,11 @@ function App() {
       <main>
         <Routes>
             {/* Ruta por defecto */}
-            <Route path="/" element={<Navigate to="/Home" replace />}/>
+            <Route path="/" element={<Navigate to="/home" replace />}/>
 
-            <Route path="/Home" element={<Home />} />
-            <Route path="/Modelos" element={<Modelos />} />
-            <Route path="/Sucursales" element={<Sucursales />} />
+            <Route path="/home" element={<Home />} />
+            <Route path="/modelos" element={<Modelos />} />
+            <Route path="/sucursales" element={<Sucursales />} />
             <Route path="/FAQs" element={<FAQs />} />
             <Route path="/cars/:id" element={<CarDetail/>} />
 
@@ -118,16 +119,56 @@ function App() {
               }
             />
 
-            {/* Rutas adminis */}
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/admin/save-car" element={<SaveCar />} />
-            <Route path="/admin/list-cars" element={<CarList />} />
-            <Route path="/admin/users" element={<UserList />} />
-            <Route path="/admin/features" element={<FeatureAdmin />} />
-            <Route path="/admin/categories" element={<Categories />} />
-
-            
-        </Routes> 
+            {/* Rutas admin */}
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <Admin />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/save-car"
+              element={
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <SaveCar />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/list-cars"
+              element={
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <CarList />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/users"
+              element={
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <UserList />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/features"
+              element={
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <FeatureAdmin />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/categories"
+              element={
+                <ProtectedRoute user={user} requiredRole="ADMIN">
+                  <Categories />
+                </ProtectedRoute>
+              }
+            />
+          </Routes> 
       </main>
       <section className="homeFooter">
         <Footer />

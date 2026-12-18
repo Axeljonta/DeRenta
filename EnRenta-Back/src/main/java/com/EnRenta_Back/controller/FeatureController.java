@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/features")
 @RequiredArgsConstructor
@@ -19,8 +21,7 @@ public class FeatureController {
     // GET Listar todas las características
     @GetMapping
     public ResponseEntity<List<Feature>> getAllFeatures() {
-        List<Feature> features = featureService.getAllFeatures();
-        return ResponseEntity.ok(features);
+        return ResponseEntity.ok(featureService.getAllFeatures());
     }
 
     // GET Buscar una característica por ID
@@ -33,34 +34,22 @@ public class FeatureController {
 
     // POST Crear una nueva característica
     @PostMapping
-    public ResponseEntity<?> createFeature(@RequestBody Feature feature) {
-        try {
-            Feature createdFeature = featureService.createFeature(feature);
-            return ResponseEntity.status(HttpStatus.CREATED).body(createdFeature);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<Feature> createFeature(@Valid @RequestBody Feature feature) {
+        Feature createdFeature = featureService.createFeature(feature);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdFeature);
     }
 
-    // PUT
+    // PUT Actualizar una característica
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateFeature(@PathVariable Long id, @RequestBody Feature feature) {
-        try {
-            Feature updatedFeature = featureService.updateFeature(id, feature);
-            return ResponseEntity.ok(updatedFeature);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<Feature> updateFeature(@PathVariable Long id, @Valid @RequestBody Feature feature) {
+        Feature updatedFeature = featureService.updateFeature(id, feature);
+        return ResponseEntity.ok(updatedFeature);
     }
 
     // DELETE Eliminar una característica
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteFeature(@PathVariable Long id) {
-        try {
-            featureService.deleteFeature(id);
-            return ResponseEntity.noContent().build();
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<Void> deleteFeature(@PathVariable Long id) {
+        featureService.deleteFeature(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -9,6 +9,7 @@ import com.EnRenta_Back.entity.User;
 import com.EnRenta_Back.mapper.UserMapper;
 import com.EnRenta_Back.repository.IUserRepository;
 import com.EnRenta_Back.service.IUserService;
+import com.EnRenta_Back.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import net.bytebuddy.implementation.bytecode.Throw;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -34,14 +35,14 @@ public class UserServiceImpl implements IUserService {
     @Override
     public UserResponseDTO findById(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ese id."));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ese id."));
         return userMapper.toResponseDTO(user);
     }
 
     @Override
     public UserResponseDTO findByEmail(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ese email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ese email: " + email));
         return userMapper.toResponseDTO(user);
     }
 
@@ -58,7 +59,7 @@ public class UserServiceImpl implements IUserService {
     public UserResponseDTO register(UserRequestDTO request) {
 
         //Verificamos que el mail no este registrado
-        if(userRepository.existsByEmail(request.getEmail())) {
+        if(userRepository.existsByEmail(request.getEmail().toLowerCase().trim())) {
             throw new IllegalArgumentException("El email existe en el sistema");
         }
 
@@ -83,7 +84,7 @@ public class UserServiceImpl implements IUserService {
     @Override
     public void resendConfirmationEmail(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("No se encontró un usuario con ese email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró un usuario con ese email: " + email));
 
         // Reutilizamos el servicio de correo con los datos del usuario
         emailService.sendRegistrationConfirmation(user.getEmail(), user.getFirstName());
@@ -105,7 +106,7 @@ public class UserServiceImpl implements IUserService {
     @Override
     public UserResponseDTO update(Long id, UserRequestDTO request) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new UsernameNotFoundException("El id del usuario no existe"));
+                .orElseThrow(() -> new ResourceNotFoundException("El id del usuario no existe"));
 
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
@@ -123,7 +124,7 @@ public class UserServiceImpl implements IUserService {
     public UserResponseDTO changeUserRole (Long id, String newRole) {
 
       User user = userRepository.findById(id)
-              .orElseThrow(() -> new UsernameNotFoundException("El id del usuario no existe"));
+              .orElseThrow(() -> new ResourceNotFoundException("El id del usuario no existe"));
       Role roleEnum = Role.valueOf(newRole.toUpperCase());
       user.setRole(roleEnum);
 
@@ -137,7 +138,7 @@ public class UserServiceImpl implements IUserService {
     @Override
     public void delete(Long id) {
         if (!userRepository.existsById(id)) {
-            throw new RuntimeException("Usuario no encontrado con id: " + id);
+            throw new ResourceNotFoundException("Usuario no encontrado con id: " + id);
         }
         userRepository.deleteById(id);
     }

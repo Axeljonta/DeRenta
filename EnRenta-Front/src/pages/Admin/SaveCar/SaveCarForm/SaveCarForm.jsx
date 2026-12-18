@@ -11,8 +11,8 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
   const { cars } = useAllCars();
   
   // Estado para gestionar los mensajes de error a mostrar en el formulario
-  const [error, setError] = useState("");
-
+  const [errors, setErrors] = useState({});
+  const [successMessage, setSuccessMessage] = useState("");
   // Estado para almacenar el catálogo completo de categorias cargadas de la BD
   const [availableCategories, setAvailableCategories] = useState([]);
 
@@ -85,7 +85,11 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
 
   // Maneja los cambios de los inputs de texto (carName, carDescription, category)
   const handleChange = (e) => {
-    setError(""); // Limpia los errores al modificar un campo
+    setErrors((prev) => ({
+      ...prev,
+      [e.target.name]: "",
+      general: "",
+    }));
     setForm({
       ...form,
       [e.target.name]: e.target.value,
@@ -94,7 +98,7 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
 
   // Maneja la selección/deselección de checkboxes de características
   const handleFeatureToggle = (featureId) => {
-    setError("");
+    setErrors((prev) => ({ ...prev, general: "" }));
     setForm((prevForm) => {
       const isSelected = prevForm.features.includes(featureId);
       const updatedFeatures = isSelected
@@ -110,6 +114,7 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
 
   // Maneja el cambio inmutable del valor de una URL de imagen
   const handleImgChange = (index, value) => {
+    setErrors((prev) => ({ ...prev, images: "", general: "" }));
     setForm((prevForm) => {
       const updatedImages = prevForm.images.map((img, i) =>
         i === index ? { ...img, imageUrl: value } : img
@@ -153,78 +158,98 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
   };
 
   // Procesa el envío del formulario (Creación o Edición)
-  const handleSubmit = async (e) => {
+ const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setErrors({});
+    setSuccessMessage("");
 
-   // 1. Validar campos requeridos
-    if (!form.carName.trim() || !form.carDescription.trim()) {
-      setError("El nombre y la descripción son obligatorios.");
-      return;
+    const newErrors = {};
+    const validImages = form.images
+      .filter((img) => img.imageUrl.trim() !== "")
+      .map((img, i) => ({
+        ...img,
+        imageUrl: img.imageUrl.trim(),
+        mainImage: i === 0,
+      }));
+
+    if (!form.carName.trim()) {
+      newErrors.carName = "El nombre del auto es obligatorio.";
+    } else if (form.carName.trim().length < 2 || form.carName.trim().length > 50) {
+      newErrors.carName = "El nombre debe tener entre 2 y 50 caracteres.";
+    } else {
+      const exists = cars?.some(
+        (car) =>
+          car.carName.toLowerCase().trim() === form.carName.toLowerCase().trim() &&
+          car.id !== carToEdit?.id
+      );
+      if (exists) {
+        newErrors.carName = "Ya existe un auto registrado con ese nombre.";
+      }
+    }
+
+    if (!form.carDescription.trim()) {
+      newErrors.carDescription = "La descripción es obligatoria.";
+    } else if (form.carDescription.trim().length > 500) {
+      newErrors.carDescription = "La descripción no puede superar los 500 caracteres.";
+    }
+
+    if (!form.categoryId) {
+      newErrors.categoryId = "Debe seleccionar una categoría.";
     }
 
     if (!form.pricePerDay || Number(form.pricePerDay) <= 0) {
-      setError("El precio por día debe ser mayor a 0.");
+      newErrors.pricePerDay = "El precio por día debe ser mayor a 0.";
+    }
+
+    if (validImages.length === 0) {
+      newErrors.images = "Debe agregar al menos una URL de imagen válida.";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
 
-    // 2. Comprobar si ya existe otro auto con el mismo nombre
-    const exists = cars?.some(
-      (car) =>
-        car.carName.toLowerCase().trim() === form.carName.toLowerCase().trim() &&
-        car.id !== carToEdit?.id
-    );
-
-    if (exists) {
-      setError("Ya existe un auto registrado con ese nombre.");
-      return;
-    }
-
-    // 3. Preparar el payload transformando los IDs de características
     const cleanPayload = {
       id: carToEdit ? carToEdit.id : null,
-      carName: form.carName,
-      carDescription: form.carDescription,
-      categoryId: form.categoryId ? Number(form.categoryId) : null,
+      carName: form.carName.trim(),
+      carDescription: form.carDescription.trim(),
+      categoryId: Number(form.categoryId),
       pricePerDay: Number(form.pricePerDay),
       featureIds: form.features,
-      images: form.images.filter((img) => img.imageUrl.trim() !== ""),
+      images: validImages,
     };
+
     try {
       if (carToEdit) {
-        console.log("Payload enviado al backend (UPDATE):", cleanPayload);
         const updatedCar = await carService.updateCar(carToEdit.id, cleanPayload);
-
         if (setCars) {
-          setCars((prevCars) => 
+          setCars((prevCars) =>
             prevCars.map((car) => (car.id === carToEdit.id ? updatedCar : car))
           );
         }
-        
+        setSuccessMessage("Vehículo actualizado con éxito.");
       } else {
-        console.log("Payload enviado al backend (CREATE):", cleanPayload);
         const createdCar = await carService.createCar(cleanPayload);
-        
         if (setCars) {
           setCars((prevCars) => [...prevCars, createdCar]);
         }
-
         setForm({
           carName: "",
           carDescription: "",
-          category: "",
+          categoryId: "",
           pricePerDay: "",
           features: [],
           images: [{ imageUrl: "", mainImage: true }],
         });
-
-        
+        setSuccessMessage("Vehículo agregado con éxito.");
       }
+
       if (onClose) {
-        onClose();
+        setTimeout(() => onClose(), 1200);
       }
     } catch (err) {
-      setError(err.message || "Error al guardar el vehículo.");
+      setErrors({ general: err.message || "Error al guardar el vehículo." });
     }
   };
 
@@ -330,7 +355,7 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
         {carToEdit ? "Guardar Cambios" : "Agregar producto"}
       </button>
 
-      {error && <p className="error-message">{error}</p>}
+      {errors && <p className="error-message">{errors}</p>}
     </form>
   ); 
 };

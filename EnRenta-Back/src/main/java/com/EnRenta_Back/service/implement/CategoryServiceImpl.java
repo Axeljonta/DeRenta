@@ -30,7 +30,7 @@ public class CategoryServiceImpl implements ICategoryService {
     @Transactional(readOnly = true)
     public CategoryResponseDTO findById(Long id) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
         return categoryMapper.toResponseDTO(category);
     }
 
@@ -46,7 +46,7 @@ public class CategoryServiceImpl implements ICategoryService {
     @Transactional
     public CategoryResponseDTO update(Long id, CategoryRequestDTO requestDTO) {
         Category existing = categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + id));
         categoryMapper.updateEntityFromDTO(requestDTO, existing);
         Category updated = categoryRepository.save(existing);
         return categoryMapper.toResponseDTO(updated);
@@ -56,7 +56,7 @@ public class CategoryServiceImpl implements ICategoryService {
     @Transactional
     public void delete(Long id) {
         if (!categoryRepository.existsById(id)) {
-            throw new RuntimeException("Category not found with id: " + id);
+            throw new ResourceNotFoundException("Category not found with id: " + id);
         }
         categoryRepository.deleteById(id);
     }

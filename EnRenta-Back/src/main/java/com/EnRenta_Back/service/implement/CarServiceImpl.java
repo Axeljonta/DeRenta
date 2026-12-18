@@ -14,6 +14,7 @@ import com.EnRenta_Back.repository.ICategoryRepository;
 import com.EnRenta_Back.repository.IFeatureRepository;
 import com.EnRenta_Back.repository.IReservationRepository;
 import com.EnRenta_Back.service.ICarService;
+import com.EnRenta_Back.exception.ResourceNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,7 @@ public class CarServiceImpl implements ICarService {
     @Transactional(readOnly = true)
     public CarResponseDTO findById(Long id) {
         Car car = carRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Car not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + id));
 
         return carMapper.toResponseDTO(car);
     }
@@ -73,10 +74,15 @@ public class CarServiceImpl implements ICarService {
         // 1. Convertimos DTO Request -> Entity
         Car car = carMapper.toEntity(carDTO);
 
+        // verifica que no haya nombre duplicado
+        if (carRepository.findByCarName(carDTO.getCarName()).isPresent()) {
+            throw new IllegalArgumentException("Ya existe un vehículo con ese nombre.");
+        }
+
         // 2. Buscar y asignar la categoría a partir del ID recibido en el DTO
         if (carDTO.getCategoryId() != null) {
             Category category = categoryRepository.findById(carDTO.getCategoryId())
-                    .orElseThrow(() -> new RuntimeException("Category not found with id: " + carDTO.getCategoryId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + carDTO.getCategoryId()));
             car.setCategory(category);
         } else {
             car.setCategory(null);
@@ -106,7 +112,7 @@ public class CarServiceImpl implements ICarService {
     @Transactional
     public CarResponseDTO update(Long id, CarRequestDTO carDTO) {
         Car car = carRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Car not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + id));
 
         car.setCarName(carDTO.getCarName());
         car.setCarDescription(carDTO.getCarDescription());
@@ -114,7 +120,7 @@ public class CarServiceImpl implements ICarService {
 
         if (carDTO.getCategoryId() != null) {
             Category category = categoryRepository.findById(carDTO.getCategoryId())
-                    .orElseThrow(() -> new RuntimeException("Category not found with id: " + carDTO.getCategoryId()));
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + carDTO.getCategoryId()));
             car.setCategory(category);
         } else {
             car.setCategory(null);
@@ -147,7 +153,7 @@ public class CarServiceImpl implements ICarService {
     @Transactional
     public void delete(Long id) {
         if (!carRepository.existsById(id)) {
-            throw new RuntimeException("Car not found with id: " + id);
+            throw new ResourceNotFoundException("Car not found with id: " + id);
         }
         carRepository.deleteById(id);
     }
@@ -182,7 +188,7 @@ public class CarServiceImpl implements ICarService {
     @Transactional(readOnly = true)
     public List<ReservationResponseDTO> getOccupiedDateRanges(Long carId) {
         if (!carRepository.existsById(carId)) {
-            throw new RuntimeException("Car not found with id: " + carId);
+            throw new ResourceNotFoundException("Car not found with id: " + carId);
         }
 
         return reservationRepository.findActiveReservationsByCarId(carId, LocalDate.now())

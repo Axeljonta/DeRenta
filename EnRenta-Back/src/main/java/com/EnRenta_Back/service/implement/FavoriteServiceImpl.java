@@ -9,6 +9,7 @@ import com.EnRenta_Back.repository.ICarRepository;
 import com.EnRenta_Back.repository.IFavoriteRepository;
 import com.EnRenta_Back.repository.IUserRepository;
 import com.EnRenta_Back.service.IFavoriteService;
+import com.EnRenta_Back.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +31,7 @@ public class FavoriteServiceImpl implements IFavoriteService {
     @Transactional(readOnly = true)
     public List<CarResponseDTO> getFavoritesByUserId(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new RuntimeException("User not found with id: " + userId);
+            throw new ResourceNotFoundException("User not found with id: " + userId);
         }
 
         return favoriteRepository.findAllByUserIdWithCar(userId)
@@ -43,10 +44,10 @@ public class FavoriteServiceImpl implements IFavoriteService {
     @Transactional
     public Map<String, Object> toggleFavorite(Long userId, Long carId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
 
         Car car = carRepository.findById(carId)
-                .orElseThrow(() -> new RuntimeException("Car not found with id: " + carId));
+                .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + carId));
 
         Optional<Favorite> existing = favoriteRepository.findByUserIdAndCarId(userId, carId);
 
@@ -72,7 +73,7 @@ public class FavoriteServiceImpl implements IFavoriteService {
     @Transactional
     public void removeFavorite(Long userId, Long carId) {
         if (!favoriteRepository.existsByUserIdAndCarId(userId, carId)) {
-            throw new RuntimeException("Favorite not found for user " + userId + " and car " + carId);
+            throw new ResourceNotFoundException("Favorite not found for user " + userId + " and car " + carId);
         }
         favoriteRepository.deleteByUserIdAndCarId(userId, carId);
     }

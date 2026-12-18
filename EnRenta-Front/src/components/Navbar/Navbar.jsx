@@ -26,7 +26,7 @@ function Navbar( { user, onLogout } ) {
 
             {/* Logo */}
             <div className="navbar-logo">
-            <Link to="/Home">
+            <Link to="/home">
                 <img src={logo} alt="Logo" />
             </Link>
             </div>
@@ -78,7 +78,7 @@ function Navbar( { user, onLogout } ) {
         {/* Menu sidebar responsive */}
         <div className={`sidebar ${open ? "active" : ""}`} onClick={() => setOpen(false)}>
             <ul>
-                <li><Link to="/Home">Inicio</Link></li>
+                <li><Link to="/home">Inicio</Link></li>
                 <li><Link to="/modelos">Modelos</Link></li>
                 <li><Link to="/sucursales">Sucursales</Link></li>
                 <li><Link to="/faqs">FAQs</Link></li>

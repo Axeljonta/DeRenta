@@ -2,6 +2,17 @@ import axios from "axios";
 
 const API_URL = "http://localhost:8080/users";
 
+axios.interceptors.request.use((req) => {
+  const storedUser = localStorage.getItem("user");
+  if (storedUser) {
+    const { token } = JSON.parse(storedUser);
+    if (token) {
+      req.headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  return req;
+});
+
 // Configuración de headers por defecto para JSON
 const config = {
   headers: {
@@ -33,14 +44,20 @@ export const userService = {
     try {
       const response = await axios.post(`${API_URL}/register`, userData, config);
       return response.data;
-    }catch (error) {
-      if (error.response){
+    } catch (error) {
+      if (error.response) {
         if (error.response.status === 409) {
-        throw "El usuario ya está registrado.";
+          throw "El usuario ya está registrado.";
         }
-      }else if (error.response.data && typeof error.response.data === "string") {
+        if (typeof error.response.data === "string") {
           throw error.response.data;
         }
+        if (typeof error.response.data === "object") {
+          const firstError = Object.values(error.response.data)[0];
+          throw firstError || "Error de validación en los datos ingresados.";
+        }
+      }
+      throw "Error al conectar con el servidor. Intente más tarde.";
     }
   },
 

@@ -6,6 +6,7 @@ import com.EnRenta_Back.service.IFeatureService;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.EnRenta_Back.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -38,7 +39,7 @@ public class FeatureServiceImpl implements IFeatureService {
     @Override
     public Feature updateFeature(Long id, Feature featureDetails) {
         Feature feature = featureRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Característica no encontrada con ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Característica no encontrada con ID: " + id));
 
         feature.setFeatureName(featureDetails.getFeatureName());
         feature.setFeatureIcon(featureDetails.getFeatureIcon());
@@ -49,7 +50,7 @@ public class FeatureServiceImpl implements IFeatureService {
     @Override
     public void deleteFeature(Long id) {
         if (!featureRepository.existsById(id)) {
-            throw new RuntimeException("Característica no encontrada con ID: " + id);
+            throw new ResourceNotFoundException("Característica no encontrada con ID: " + id);
         }
         featureRepository.deleteById(id);
     }

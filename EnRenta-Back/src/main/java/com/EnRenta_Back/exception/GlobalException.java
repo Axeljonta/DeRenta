@@ -37,7 +37,7 @@ public class GlobalException {
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> processRuntimeException(RuntimeException exception) {
         return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED) // o HttpStatus.BAD_REQUEST
+                .status(HttpStatus.BAD_REQUEST)
                 .body(exception.getMessage());
     }
 }
