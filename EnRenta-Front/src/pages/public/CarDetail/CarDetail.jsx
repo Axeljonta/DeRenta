@@ -21,7 +21,7 @@ const CarDetail = () => {
 
   const user = JSON.parse(localStorage.getItem("user"));
 
-
+  
 
   const [isShareOpen, setIsShareOpen] = useState(false);
 

@@ -9,6 +9,7 @@ export const ReservationForm = ({
   todayISO,
   dateError,
   isDateRangeValid,
+  submitting = false,
   onStartDateChange,
   onEndDateChange,
   onCityChange,

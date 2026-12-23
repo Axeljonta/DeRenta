@@ -39,6 +39,12 @@ public class ReservationServiceImpl implements IReservationService {
             throw new RuntimeException("La fecha de devolución no puede ser anterior a la de retiro");
         }
 
+        // VALIDAR ANTES DE GUARDAR
+        if (reservationRepository.existsOverlappingReservation(
+                car.getId(), request.getStartDate(), request.getEndDate())) {
+            throw new RuntimeException("El vehículo no está disponible en las fechas seleccionadas.");
+        }
+
         Reservation reservation = new Reservation();
         reservation.setCar(car);
         reservation.setUser(user);
@@ -53,11 +59,6 @@ public class ReservationServiceImpl implements IReservationService {
                 ? car.getPricePerDay().multiply(BigDecimal.valueOf(days)).toPlainString()
                 : "A confirmar";
 
-        if (reservationRepository.existsOverlappingReservation(
-                car.getId(), request.getStartDate(), request.getEndDate())) {
-            throw new RuntimeException("El vehículo no está disponible en las fechas seleccionadas.");
-        }
-
         try {
             String userName = (user.getFirstName() != null && !user.getFirstName().isBlank())
                     ? user.getFirstName()
@@ -69,7 +70,7 @@ public class ReservationServiceImpl implements IReservationService {
                     car.getCarName(),
                     saved.getStartDate().toString(),
                     saved.getEndDate().toString(),
-                    "A coordinar", // si luego agregás city a Reservation/Request, pasás request.getCity()
+                    "A coordinar",
                     totalPrice,
                     "WhatsApp / Soporte DeRenta: +54 9 11 1234-5678 | Email: soporte@derenta.com"
             );
