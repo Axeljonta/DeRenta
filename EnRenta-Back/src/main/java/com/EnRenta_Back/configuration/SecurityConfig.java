@@ -34,7 +34,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // 1. Endpoints públicos (lectura y autenticación)
-                        .requestMatchers(HttpMethod.GET, "/cars/**", "/categories/**", "/features/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/cars/**", "/categories/**", "/features/**", "/reviews/car/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/users/login", "/users/register", "/users/resend-confirmation").permitAll()
 
                         // 2. Endpoints exclusivos de ADMIN
@@ -45,7 +45,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/users/*/role").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/users/**").hasRole("ADMIN")
 
-                        // 3. Cualquier otra operación requiere estar autenticado
+                        // 3. Endpoints exclusivos de USER (bloquea al ADMIN de reservar y puntuar)
+                        .requestMatchers(HttpMethod.POST, "/reservations/**", "/reviews/**").hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/reservations/user/**").hasRole("USER")
+
+                        // 4. Cualquier otra operación requiere estar autenticado
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

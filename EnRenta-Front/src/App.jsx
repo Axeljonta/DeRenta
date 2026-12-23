@@ -17,9 +17,11 @@ import CarDetail from "./pages/public/CarDetail/CarDetail.jsx";
 import CarList from "./pages/Admin/CarList/CarList.jsx";
 import AuthPage from "./pages/public/AuthPage/AuthPage.jsx";
 import Categories from "./pages/Admin/Categories/Categories.jsx";
+import { UserReservations } from "./pages/public/UserReservations/UserReservations.jsx";
 import { Profile } from "./pages/public/UserProfile/UserProfile.jsx";
 import { FavoritesPage } from "./pages/public/FavoritesPage/FavoritesPage.jsx";
 import  UserList  from "./pages/Admin/UserList/UserList.jsx";
+import { WhatsAppButton } from "./components/WhatsAppButton/WhatsAppButton";
 import { PublicRoute , ProtectedRoute } from './components/ProtectedRoute/ProtectedRoute.jsx';
 import FeatureAdmin from './pages/Admin/FeatureAdmin/FeatureAdmin.jsx';
 import { FavoritesProvider } from './context/FavoritesContext.jsx';
@@ -120,6 +122,14 @@ function App() {
               }
             />
 
+            <Route
+              path="/mis-reservas"
+              element={
+                <ProtectedRoute user={user}>
+                  <UserReservations />
+                </ProtectedRoute>
+              }
+            />
             {/* Rutas admin */}
             <Route
               path="/admin"
@@ -176,6 +186,7 @@ function App() {
       <section className="homeFooter">
         <Footer />
       </section>
+      <WhatsAppButton />
       </FavoritesProvider>
     </>
     

@@ -1,0 +1,292 @@
+/* src/pages/public/UserReservations/UserReservations.css */
+.ur-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  color: var(--color-primary);
+}
+
+.ur-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: 1.5rem;
+  border-bottom: 3px solid var(--color-accent);
+  padding-bottom: 0.5rem;
+  display: inline-block;
+}
+
+/* Estados de carga y error */
+.ur-state {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  font-size: 1.1rem;
+  color: var(--color-primary);
+}
+
+.ur-state.ur-error {
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+.ur-cancel-error {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #f87171;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* Estado vacío */
+.ur-empty {
+  text-align: center;
+  background-color: var(--color-secondary);
+  border: 2px solid var(--color-primary);
+  border-radius: 12px;
+  padding: 3rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.ur-empty p {
+  font-size: 1.15rem;
+  color: var(--color-primary);
+  margin-bottom: 1.5rem;
+}
+
+.ur-btn-explore {
+  display: inline-block;
+  background-color: var(--color-primary);
+  color: var(--color-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.75rem 1.75rem;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.ur-btn-explore:hover {
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+/* Lista y tarjetas */
+.ur-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ur-card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background-color: var(--color-secondary);
+  border: 1px solid rgba(0, 1, 44, 0.15);
+  border-left: 5px solid var(--color-accent);
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 4px 10px rgba(0, 1, 44, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ur-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 1, 44, 0.14);
+}
+
+.ur-card-img {
+  width: 190px;
+  height: 125px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 1, 44, 0.1);
+}
+
+.ur-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ur-category {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--color-primary);
+  opacity: 0.75;
+}
+
+.ur-car-name {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0 0 0.25rem 0;
+}
+
+.ur-card-info p {
+  font-size: 0.95rem;
+  margin: 0;
+  color: var(--color-primary);
+}
+
+/* Acciones y estado */
+.ur-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 130px;
+}
+
+.ur-status {
+  background-color: var(--color-accent);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+}
+
+.ur-status-cancelled {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.ur-detail-link {
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid var(--color-primary);
+  padding-bottom: 2px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.ur-detail-link:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.ur-btn-cancel {
+  background-color: transparent;
+  color: #b91c1c;
+  border: 1.5px solid #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ur-btn-cancel:hover {
+  background-color: #b91c1c;
+  color: #ffffff;
+}
+
+/* Modal de confirmación */
+.ur-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 1, 44, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.ur-modal {
+  background-color: var(--color-secondary);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-top: 6px solid var(--color-accent);
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 12px 30px rgba(0, 1, 44, 0.25);
+  text-align: center;
+}
+
+.ur-modal h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem 0;
+  color: var(--color-primary);
+}
+
+.ur-modal p {
+  font-size: 1rem;
+  margin: 0 0 1.5rem 0;
+  color: var(--color-primary);
+}
+
+.ur-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.ur-btn-modal-keep,
+.ur-btn-modal-confirm {
+  padding: 0.65rem 1.4rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.ur-btn-modal-keep {
+  background-color: transparent;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+}
+
+.ur-btn-modal-keep:hover {
+  background-color: var(--color-primary);
+  color: var(--color-secondary);
+}
+
+.ur-btn-modal-confirm {
+  background-color: #b91c1c;
+  color: #ffffff;
+  border: 1.5px solid #b91c1c;
+}
+
+.ur-btn-modal-confirm:hover {
+  background-color: #991b1b;
+  border-color: #991b1b;
+  transform: translateY(-1px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .ur-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ur-card-img {
+    width: 100%;
+    height: 180px;
+  }
+
+  .ur-card-actions {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+  }
+}

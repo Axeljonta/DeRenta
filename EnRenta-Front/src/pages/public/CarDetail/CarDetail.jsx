@@ -9,6 +9,7 @@ import { CarAvailability } from "./CarAvailability/CarAvailability.jsx";
 import { FavoriteButton } from "../../../components/FavoriteButton/FavoriteButton.jsx";
 import { ShareButton } from "../../../components/Share/ShareButton.jsx";
 import { ShareModal } from "../../../components/Share/ShareModal.jsx";
+import { CarReviews } from "../../../components/CarReviews/CarReviews.jsx";
 import "./CarDetail.css";
 const CarDetail = () => {
 
@@ -17,6 +18,10 @@ const CarDetail = () => {
   const loading = response?.loading;
   const error = response?.error;
   const navigate = useNavigate();
+
+  const user = JSON.parse(localStorage.getItem("user"));
+
+
 
   const [isShareOpen, setIsShareOpen] = useState(false);
 
@@ -85,6 +90,9 @@ const CarDetail = () => {
             </div>
             <div>
                 <CarAvailability carId={car.id} />
+            </div>
+            <div>
+                <CarReviews carId={car.id} user={user} />
             </div>
             {/* Share Modal */}
             <ShareModal

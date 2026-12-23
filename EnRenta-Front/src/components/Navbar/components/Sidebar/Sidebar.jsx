@@ -5,6 +5,7 @@ import {
   FaMapMarkerAlt,
   FaQuestionCircle,
   FaShieldAlt,
+  FaCalendarAlt
 } from "react-icons/fa";
 import "./Sidebar.css";
 
@@ -43,6 +44,15 @@ export const Sidebar = ({ open, onClose, user }) => {
                 <span>FAQs</span>
               </Link>
             </li>
+
+            {user && user.role !== "ADMIN" && (
+              <li>
+                <Link to="/mis-reservas">
+                  <FaCalendarAlt className="sidebar-icon" />
+                  <span>Mis reservas</span>
+                </Link>
+              </li>
+            )}
 
             {user?.role === "ADMIN" && (
               <li className="sidebar-item-admin">

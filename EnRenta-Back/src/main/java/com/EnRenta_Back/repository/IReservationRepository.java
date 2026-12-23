@@ -21,13 +21,19 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
             @Param("fromDate") LocalDate fromDate
     );
 
-    @Query("SELECT COUNT(r) > 0 FROM Reservation r WHERE r.car.id = :carId " +
-            "AND r.status <> 'CANCELLED' " +
-            "AND r.startDate <= :endDate " +
-            "AND r.endDate >= :startDate")
+    List<Reservation> findByUserIdOrderByStartDateDesc(Long userId);
+
+    @Query("""
+    SELECT COUNT(r) > 0 FROM Reservation r
+    WHERE r.car.id = :carId
+      AND r.status <> 'CANCELLED'
+      AND r.startDate <= :endDate
+      AND r.endDate >= :startDate
+    """)
     boolean existsOverlappingReservation(
             @Param("carId") Long carId,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+    List<Reservation> findByCarIdAndStatusNot(Long carId, String status);
 }
