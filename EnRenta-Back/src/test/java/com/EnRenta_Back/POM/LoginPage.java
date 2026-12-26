@@ -37,7 +37,7 @@ public class LoginPage {
 
     public boolean isErrorMessageDisplayed() {
         try {
-            return wait.until(ExpectedConditions.visibilityOfElementLocated(errorAlert)).isDisplayed();
+            return !driver.findElements(errorAlert).isEmpty();
         } catch (Exception e) {
             return false;
         }

@@ -18,7 +18,8 @@ public class LoginTest extends BaseTest {
         driver.get(TestData.LOGIN_URL);
         loginPage.login(TestData.TEST_USER_EMAIL, TestData.TEST_USER_PASSWORD);
 
-        assertFalse(loginPage.isErrorMessageDisplayed());
         assertTrue(loginPage.isLoggedIn("login"));
+        assertFalse(loginPage.isErrorMessageDisplayed());
+
     }
 }

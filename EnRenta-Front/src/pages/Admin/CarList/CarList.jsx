@@ -140,15 +140,15 @@ const CarList = () => {
 
           {/* Modal para confirmar la eliminación de un auto */}
           {carToDelete && (
-            <div className="modal-overlay">
-              <div className="modal-content">
+            <div className="car-list-delete-overlay">
+              <div className="car-list-delete-dialog">
                 <h3>Confirmar eliminación</h3>
                 <p>
                   ¿Estás seguro de que deseas eliminar el producto{" "}
                   <strong>{carToDelete.carName}</strong>? Esta acción no se puede
                   deshacer.
                 </p>
-                <div className="modal-actions">
+                <div className="car-list-delete-actions">
                   <button
                     className="btn btn-secondary"
                     onClick={handleCancelDelete}

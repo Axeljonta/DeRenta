@@ -1,4 +1,5 @@
 package com.EnRenta_Back.POM;
+
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -14,10 +15,12 @@ public class AdminSaveCarPage {
     private final WebDriver driver;
     private final WebDriverWait wait;
 
-    private final By errorMessage = By.cssSelector("p.error-message");
+    private final By successMessage = By.cssSelector("p.success-message");
+    private final By errorMessage = By.cssSelector(".error-message");
     private final By brandInput = By.name("carName");
     private final By descriptionInput = By.name("carDescription");
     private final By categorySelect = By.id("categoryId");
+    private final By pricePerDayInput = By.name("pricePerDay");
     private final By imgUrlInput = By.name("image-0");
     private final By submitButtonInput = By.xpath("//button[contains(text(),'Agregar producto')]");
 
@@ -26,9 +29,10 @@ public class AdminSaveCarPage {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    public void fillCarForm(String brand, String description, String imgUrl, String category) {
+    public void fillCarForm(String brand, String description, String imgUrl, String category, String pricePerDay) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(brandInput)).sendKeys(brand);
         driver.findElement(descriptionInput).sendKeys(description);
+        driver.findElement(pricePerDayInput).sendKeys(pricePerDay);
         driver.findElement(imgUrlInput).sendKeys(imgUrl);
 
         WebElement selectElement = wait.until(ExpectedConditions.visibilityOfElementLocated(categorySelect));
@@ -41,26 +45,22 @@ public class AdminSaveCarPage {
     }
 
     public boolean isSuccessMessageDisplayed() {
-        wait.until(ExpectedConditions.alertIsPresent());
-
-        Alert alert = driver.switchTo().alert();
-
-        String alertText = alert.getText();
-        alert.accept();
-        return alertText.equals("Auto agregado con éxito");
+        try {
+            WebElement successEl = wait.until(ExpectedConditions.visibilityOfElementLocated(successMessage));
+            return successEl.getText().contains("Vehículo agregado con éxito");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public boolean isCarSavedOrDuplicateErrorDisplayed() {
         WebDriverWait shortWait = new WebDriverWait(driver, Duration.ofSeconds(5));
 
         try {
-            shortWait.until(ExpectedConditions.alertIsPresent());
-            Alert alert = driver.switchTo().alert();
-            String alertText = alert.getText();
-            alert.accept();
-            return alertText.equals("Auto agregado con éxito");
+            WebElement successEl = shortWait.until(ExpectedConditions.visibilityOfElementLocated(successMessage));
+            return successEl.getText().contains("Vehículo agregado con éxito");
         } catch (Exception ignored) {
-            // Si no apareció alert, revisamos el mensaje de error en el formulario
+            // Si no apareció mensaje de éxito, revisamos si hay error de duplicado
         }
 
         try {

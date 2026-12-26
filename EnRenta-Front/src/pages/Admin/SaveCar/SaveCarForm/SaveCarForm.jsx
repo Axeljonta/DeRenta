@@ -355,7 +355,17 @@ export const SaveCarForm = ({ carToEdit = null, setCars, onClose }) => {
         {carToEdit ? "Guardar Cambios" : "Agregar producto"}
       </button>
 
-      {errors && <p className="error-message">{errors}</p>}
+      {successMessage && (
+        <p className="success-message">{successMessage}</p>
+      )}
+
+      {Object.values(errors).some((msg) => msg) && (
+        <div className="error-message">
+          {Object.entries(errors).map(
+            ([field, msg]) => msg && <p key={field}>{msg}</p>
+          )}
+        </div>
+   )}
     </form>
   ); 
 };
